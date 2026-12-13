@@ -1,0 +1,2 @@
+channel_code,external_order_no,recipient_name,recipient_phone,shipping_address,sku_code,ordered_qty,unit_price,remark
+MANUAL,ORDER-IMPORT-001,Alice,13800000000,Shanghai Demo Address,SKU-001,2,19.90,Replace values before importing
