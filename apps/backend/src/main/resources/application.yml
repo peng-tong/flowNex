@@ -1,0 +1,55 @@
+spring:
+  application:
+    name: flownex-api
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 11MB
+  datasource:
+    url: ${FLOWNEX_DB_URL:jdbc:postgresql://localhost:5432/flownex}
+    username: ${FLOWNEX_DB_USER:flownex}
+    password: ${FLOWNEX_DB_PASSWORD:flownex_dev}
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+  data:
+    redis:
+      host: ${FLOWNEX_REDIS_HOST:localhost}
+      port: ${FLOWNEX_REDIS_PORT:6379}
+  rabbitmq:
+    host: ${FLOWNEX_RABBITMQ_HOST:localhost}
+    port: ${FLOWNEX_RABBITMQ_PORT:5672}
+    username: ${FLOWNEX_RABBITMQ_USER:flownex}
+    password: ${FLOWNEX_RABBITMQ_PASSWORD:flownex_dev}
+
+server:
+  port: 8080
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+
+sa-token:
+  token-name: Authorization
+  token-prefix: Bearer
+  timeout: 7200
+  active-timeout: 1800
+  is-concurrent: false
+  is-share: false
+  token-style: uuid
+  is-read-cookie: false
+  is-read-header: true
+
+flownex:
+  bootstrap-admin:
+    enabled: ${FLOWNEX_ADMIN_BOOTSTRAP_ENABLED:true}
+    username: ${FLOWNEX_ADMIN_USERNAME:admin}
+    display-name: ${FLOWNEX_ADMIN_DISPLAY_NAME:Administrator}
+    password: ${FLOWNEX_ADMIN_PASSWORD:flownex_dev_admin}
+  order-import:
+    directory: ${FLOWNEX_IMPORT_DIR:./imports}
+    max-bytes: 10485760
+    max-rows: 10000
