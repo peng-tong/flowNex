@@ -1,0 +1,4 @@
+allowBuilds:
+  core-js: true
+minimumReleaseAgeExclude:
+  - '@lucide/vue@1.91.0'
