@@ -122,13 +122,15 @@
 
 | 用例编号 | 对应需求 | 测试内容 | 预期结果 | 状态 |
 | --- | --- | --- | --- | --- |
-| ROLE-T-001 | FR-AUTH-006 | 管理员查询采购员权限 | 返回 17 个权限点，含说明与 granted 标记，采购员为 4 个 | 通过 |
-| ROLE-T-002 | FR-AUTH-008 | 给采购员追加库存查看后，用同一令牌访问库存接口 | 无需重新登录即返回 200 | 通过 |
-| ROLE-T-003 | FR-AUTH-008 | 取消采购员 `purchase:view` 后访问采购列表 | 立即返回 403 | 通过 |
-| ROLE-T-004 | FR-AUTH-008 | 保存角色权限 | 写入 `ROLE/UPDATE_PERMISSIONS` 操作日志，业务单号为角色编码 | 通过 |
-| ROLE-T-005 | FR-AUTH-008 | 移除 ADMIN 的 `system:manage` | 409 `ROLE_PERMISSION_PROTECTED`，库中 ADMIN 权限数不变 | 通过 |
-| ROLE-T-006 | FR-AUTH-008 | 提交不存在的权限编码 | 400 `ROLE_PERMISSION_UNKNOWN` | 通过 |
-| ROLE-T-007 | FR-AUTH-007 | 采购员访问角色权限查询与保存 | 均返回 403，侧栏无入口 | 通过 |
+| RBAC-T-001 | FR-AUTH-006/009 | 查询资源清单 | 返回 25 项：8 个菜单 + 17 个操作，含类型、父级与路由 | 通过 |
+| RBAC-T-002 | FR-AUTH-006/010 | 查询角色列表 | 3 个默认角色，`PURCHASER`=采购员、`WAREHOUSE_OPERATOR`=仓库操作员，附用户数与资源数 | 通过 |
+| RBAC-T-003 | FR-AUTH-008 | 给采购员追加「库存管理」菜单与 `inventory:view` 后用同一令牌访问库存接口 | 立即 200，`/auth/me` 含 `menu:inventory` | 通过 |
+| RBAC-T-004 | FR-AUTH-008 | 取消采购员 `purchase:view` 后访问采购列表 | 立即 403 | 通过 |
+| RBAC-T-005 | FR-AUTH-008 | 保存角色资源 | 写入 `ROLE/UPDATE_PERMISSIONS` 日志，业务单号为角色编码 | 通过 |
+| RBAC-T-006 | FR-AUTH-010 | 新建角色、重命名、授权、删除 | 全流程成功；重复编码 409 | 通过 |
+| RBAC-T-007 | FR-AUTH-010 | 删除仍有用户的角色、删除 ADMIN | 分别 409 `ROLE_IN_USE`、`ROLE_BUILTIN_PROTECTED` | 通过 |
+| RBAC-T-008 | FR-AUTH-008/011 | 移除 ADMIN 的 `system:manage`、提交未知资源、非法角色编码 | 409 `ROLE_PERMISSION_PROTECTED`、400 `RESOURCE_UNKNOWN`、400 参数校验 | 通过 |
+| RBAC-T-009 | FR-AUTH-007 | 采购员访问资源清单、角色资源、新建角色 | 均返回 403，侧栏无入口 | 通过 |
 
 ## 3. 自动化测试结果
 
@@ -179,7 +181,7 @@ BUILD SUCCESS
 - 操作日志查询接口分页可用，采购员访问返回 403。
 - 同组织第二个启用仓库在创建与编辑两条路径上均被拒绝，库中 ACTIVE 仓库保持 1 条。
 
-本迭代追加的 `RolePermissionFlowTest`：
+本迭代追加的 `RbacFlowTest`：
 
 ```text
 Tests run: 5, Failures: 0, Errors: 0, Skipped: 0
@@ -188,11 +190,11 @@ BUILD SUCCESS
 
 覆盖内容：
 
-- 权限矩阵返回 17 个权限点与授予状态，采购员初始 4 个。
-- 授予 `inventory:view` 后同一会话立即放行，撤销 `purchase:view` 后立即 403。
-- 角色权限变更写入 `ROLE/UPDATE_PERMISSIONS` 操作日志。
-- ADMIN 移除 `system:manage` 被拒绝且数据不变。
-- 未知权限编码 400，采购员访问 403。
+- 资源清单返回 25 项，菜单与操作为父子结构；默认角色名称已中文化。
+- 授予菜单与操作后同一会话立即放行，撤销操作后立即 403。
+- 角色新建、重命名、授权、删除全流程，重复编码 `ROLE_CODE_EXISTS`。
+- 删除占用角色 `ROLE_IN_USE`、删除 ADMIN `ROLE_BUILTIN_PROTECTED`、移除 `system:manage` `ROLE_PERMISSION_PROTECTED`。
+- 未知资源 `RESOURCE_UNKNOWN`，非法角色编码 400，采购员访问 403。
 
 前端构建：
 
@@ -238,9 +240,11 @@ built successfully
 | REG-016 | 登录、退出、会话恢复、停用用户失效等认证行为不变 | 通过 |
 | REG-017 | 用户管理创建/编辑与角色分配行为不变 | 通过 |
 | REG-018 | 仓库启用状态相关的采购建单、订单分配取仓逻辑不变 | 通过 |
-| REG-019 | 角色权限变更后，认证、会话恢复与菜单过滤仍按最新配置生效 | 通过 |
-| REG-020 | 用户管理页角色下拉（`GET /api/v1/roles`）行为不变 | 通过 |
+| REG-019 | 资源化 RBAC 后，认证、会话恢复与菜单过滤仍按最新配置生效 | 通过 |
+| REG-020 | 用户管理页角色下拉复用的 `GET /api/v1/roles` 字段扩展后仍可用 | 通过 |
 | REG-021 | 操作日志新增 `ROLE` 资源后，查询接口与页面筛选正常 | 通过 |
+| REG-022 | V5 迁移后原有 40 余项业务接口鉴权行为不变（采购/库存/订单/履约） | 通过 |
+| REG-023 | 侧栏与工作台入口按菜单资源码过滤，默认三角色可见菜单与本迭代前一致 | 通过 |
 
 ## 5. 运行验证
 
