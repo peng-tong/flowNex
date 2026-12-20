@@ -82,6 +82,18 @@ export interface OperationLogPage {
   pageSize: number
 }
 
+export interface PermissionItem {
+  code: string
+  description: string
+  granted: boolean
+}
+
+export interface RolePermissionDetail {
+  roleCode: string
+  roleName: string
+  permissions: PermissionItem[]
+}
+
 export interface CreateUserPayload {
   username: string
   displayName: string
@@ -237,5 +249,21 @@ export const auditLogApi = {
     if (params.to) query.set('to', params.to)
 
     return apiRequest<OperationLogPage>(`/operation-logs?${query}`)
+  },
+}
+
+export const rolePermissionApi = {
+  detail(code: string): Promise<RolePermissionDetail> {
+    return apiRequest<RolePermissionDetail>(`/roles/${code}/permissions`)
+  },
+
+  update(
+    code: string,
+    permissionCodes: string[],
+  ): Promise<RolePermissionDetail> {
+    return apiRequest<RolePermissionDetail>(`/roles/${code}/permissions`, {
+      method: 'PUT',
+      body: JSON.stringify({ permissionCodes }),
+    })
   },
 }

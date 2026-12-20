@@ -11,6 +11,7 @@ const LoginView = () => import('@/views/LoginView.vue')
 const MasterDataView = () => import('@/views/MasterDataView.vue')
 const OrdersView = () => import('@/views/OrdersView.vue')
 const ProcurementView = () => import('@/views/ProcurementView.vue')
+const RolePermissionView = () => import('@/views/RolePermissionView.vue')
 const UserManagementView = () => import('@/views/UserManagementView.vue')
 
 const router = createRouter({
@@ -93,6 +94,15 @@ const router = createRouter({
           meta: {
             title: '操作日志',
             permission: 'operation:audit',
+          },
+        },
+        {
+          path: 'roles',
+          name: 'roles',
+          component: RolePermissionView,
+          meta: {
+            title: '角色与权限',
+            permission: 'system:manage',
           },
         },
       ],

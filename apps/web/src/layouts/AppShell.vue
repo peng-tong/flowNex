@@ -4,6 +4,7 @@ import { RouterView, useRoute, useRouter } from 'vue-router'
 import {
   Boxes,
   ClipboardList,
+  KeyRound,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -66,6 +67,12 @@ const navItems = [
     label: '操作日志',
     icon: ScrollText,
     permission: 'operation:audit',
+  },
+  {
+    name: 'roles',
+    label: '角色与权限',
+    icon: KeyRound,
+    permission: 'system:manage',
   },
 ]
 
