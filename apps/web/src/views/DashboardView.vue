@@ -74,7 +74,7 @@ const moduleRows = [
     status: '已接入',
     path: '/master-data',
     icon: Boxes,
-    permission: 'masterdata:manage',
+    permission: 'menu:masterdata',
   },
   {
     key: 'procurement',
@@ -83,7 +83,7 @@ const moduleRows = [
     status: '已接入',
     path: '/procurement',
     icon: ShoppingCart,
-    permission: 'purchase:view',
+    permission: 'menu:procurement',
   },
   {
     key: 'inventory',
@@ -92,7 +92,7 @@ const moduleRows = [
     status: '已接入',
     path: '/inventory',
     icon: Warehouse,
-    permission: 'inventory:view',
+    permission: 'menu:inventory',
   },
   {
     key: 'orders',
@@ -101,7 +101,7 @@ const moduleRows = [
     status: '已接入',
     path: '/orders',
     icon: ShoppingCart,
-    permission: 'order:view',
+    permission: 'menu:orders',
   },
   {
     key: 'fulfillment',
@@ -110,7 +110,7 @@ const moduleRows = [
     status: '已接入',
     path: '/fulfillment',
     icon: Warehouse,
-    permission: 'fulfillment:pick',
+    permission: 'menu:fulfillment',
   },
 ]
 

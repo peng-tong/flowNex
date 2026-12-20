@@ -59,6 +59,8 @@ export interface RoleOption {
   id: string
   code: string
   name: string
+  userCount?: number
+  resourceCount?: number
 }
 
 export interface OperationLogEntry {
@@ -82,16 +84,21 @@ export interface OperationLogPage {
   pageSize: number
 }
 
-export interface PermissionItem {
+export interface ResourceItem {
   code: string
+  name: string
   description: string
+  type: 'MENU' | 'ACTION'
+  parentCode: string | null
+  routePath: string | null
+  sortNo: number
   granted: boolean
 }
 
-export interface RolePermissionDetail {
+export interface RoleResourceDetail {
   roleCode: string
   roleName: string
-  permissions: PermissionItem[]
+  resources: ResourceItem[]
 }
 
 export interface CreateUserPayload {
@@ -223,9 +230,6 @@ export const userManagementApi = {
     })
   },
 
-  async roles(): Promise<RoleOption[]> {
-    return apiRequest<RoleOption[]>('/roles')
-  },
 }
 
 export const auditLogApi = {
@@ -252,18 +256,44 @@ export const auditLogApi = {
   },
 }
 
-export const rolePermissionApi = {
-  detail(code: string): Promise<RolePermissionDetail> {
-    return apiRequest<RolePermissionDetail>(`/roles/${code}/permissions`)
+export const rbacApi = {
+  resources(): Promise<ResourceItem[]> {
+    return apiRequest<ResourceItem[]>('/resources')
   },
 
-  update(
-    code: string,
-    permissionCodes: string[],
-  ): Promise<RolePermissionDetail> {
-    return apiRequest<RolePermissionDetail>(`/roles/${code}/permissions`, {
+  roles(): Promise<RoleOption[]> {
+    return apiRequest<RoleOption[]>('/roles')
+  },
+
+  createRole(payload: { code: string; name: string }): Promise<RoleOption> {
+    return apiRequest<RoleOption>('/roles', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    })
+  },
+
+  renameRole(code: string, name: string): Promise<RoleOption> {
+    return apiRequest<RoleOption>(`/roles/${code}`, {
       method: 'PUT',
-      body: JSON.stringify({ permissionCodes }),
+      body: JSON.stringify({ name }),
+    })
+  },
+
+  deleteRole(code: string): Promise<string> {
+    return apiRequest<string>(`/roles/${code}`, { method: 'DELETE' })
+  },
+
+  roleResources(code: string): Promise<RoleResourceDetail> {
+    return apiRequest<RoleResourceDetail>(`/roles/${code}/resources`)
+  },
+
+  updateRoleResources(
+    code: string,
+    resourceCodes: string[],
+  ): Promise<RoleResourceDetail> {
+    return apiRequest<RoleResourceDetail>(`/roles/${code}/resources`, {
+      method: 'PUT',
+      body: JSON.stringify({ resourceCodes }),
     })
   },
 }

@@ -11,7 +11,7 @@ const LoginView = () => import('@/views/LoginView.vue')
 const MasterDataView = () => import('@/views/MasterDataView.vue')
 const OrdersView = () => import('@/views/OrdersView.vue')
 const ProcurementView = () => import('@/views/ProcurementView.vue')
-const RolePermissionView = () => import('@/views/RolePermissionView.vue')
+const RbacView = () => import('@/views/RbacView.vue')
 const UserManagementView = () => import('@/views/UserManagementView.vue')
 
 const router = createRouter({
@@ -39,7 +39,7 @@ const router = createRouter({
           component: MasterDataView,
           meta: {
             title: '主数据',
-            permissions: ['masterdata:manage', 'supplier:manage'],
+            permissions: ['menu:masterdata'],
           },
         },
         {
@@ -48,7 +48,7 @@ const router = createRouter({
           component: ProcurementView,
           meta: {
             title: '采购管理',
-            permission: 'purchase:view',
+            permission: 'menu:procurement',
           },
         },
         {
@@ -57,7 +57,7 @@ const router = createRouter({
           component: InventoryView,
           meta: {
             title: '库存管理',
-            permission: 'inventory:view',
+            permission: 'menu:inventory',
           },
         },
         {
@@ -66,7 +66,7 @@ const router = createRouter({
           component: OrdersView,
           meta: {
             title: '订单管理',
-            permission: 'order:view',
+            permission: 'menu:orders',
           },
         },
         {
@@ -75,7 +75,7 @@ const router = createRouter({
           component: FulfillmentView,
           meta: {
             title: '履约管理',
-            permission: 'fulfillment:pick',
+            permission: 'menu:fulfillment',
           },
         },
         {
@@ -84,7 +84,7 @@ const router = createRouter({
           component: UserManagementView,
           meta: {
             title: '用户管理',
-            permission: 'system:manage',
+            permission: 'menu:system',
           },
         },
         {
@@ -93,16 +93,16 @@ const router = createRouter({
           component: AuditLogView,
           meta: {
             title: '操作日志',
-            permission: 'operation:audit',
+            permission: 'menu:audit',
           },
         },
         {
           path: 'roles',
           name: 'roles',
-          component: RolePermissionView,
+          component: RbacView,
           meta: {
             title: '角色与权限',
-            permission: 'system:manage',
+            permission: 'menu:roles',
           },
         },
       ],

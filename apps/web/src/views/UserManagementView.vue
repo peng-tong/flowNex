@@ -8,6 +8,7 @@ import {
   type RoleOption,
   type UpdateUserPayload,
   type UserStatus,
+  rbacApi,
   userManagementApi,
 } from '@/api/client'
 
@@ -120,7 +121,7 @@ async function loadUsers(): Promise<void> {
 
 async function loadRoles(): Promise<void> {
   try {
-    roles.value = await userManagementApi.roles()
+    roles.value = await rbacApi.roles()
   } catch (error) {
     pageError.value = messageOf(error)
   }
