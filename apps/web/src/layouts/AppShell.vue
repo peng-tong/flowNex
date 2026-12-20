@@ -8,6 +8,7 @@ import {
   LogOut,
   Menu,
   PackageCheck,
+  ScrollText,
   Settings2,
   ShoppingCart,
   Warehouse,
@@ -59,6 +60,12 @@ const navItems = [
     label: '系统管理',
     icon: Settings2,
     permission: 'system:manage',
+  },
+  {
+    name: 'audit',
+    label: '操作日志',
+    icon: ScrollText,
+    permission: 'operation:audit',
   },
 ]
 

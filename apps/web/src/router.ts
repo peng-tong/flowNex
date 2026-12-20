@@ -3,6 +3,7 @@ import { pinia } from '@/stores'
 import { useSessionStore } from '@/stores/session'
 
 const AppShell = () => import('@/layouts/AppShell.vue')
+const AuditLogView = () => import('@/views/AuditLogView.vue')
 const DashboardView = () => import('@/views/DashboardView.vue')
 const FulfillmentView = () => import('@/views/FulfillmentView.vue')
 const InventoryView = () => import('@/views/InventoryView.vue')
@@ -83,6 +84,15 @@ const router = createRouter({
           meta: {
             title: '用户管理',
             permission: 'system:manage',
+          },
+        },
+        {
+          path: 'audit',
+          name: 'audit',
+          component: AuditLogView,
+          meta: {
+            title: '操作日志',
+            permission: 'operation:audit',
           },
         },
       ],

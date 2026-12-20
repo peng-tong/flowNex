@@ -61,6 +61,27 @@ export interface RoleOption {
   name: string
 }
 
+export interface OperationLogEntry {
+  id: string
+  createdAt: string
+  traceId: string | null
+  userId: string | null
+  username: string | null
+  resource: string
+  action: string
+  resourceNo: string | null
+  result: 'SUCCEEDED' | 'FAILED'
+  clientIp: string | null
+  detail: string | null
+}
+
+export interface OperationLogPage {
+  items: OperationLogEntry[]
+  total: number
+  page: number
+  pageSize: number
+}
+
 export interface CreateUserPayload {
   username: string
   displayName: string
@@ -192,5 +213,29 @@ export const userManagementApi = {
 
   async roles(): Promise<RoleOption[]> {
     return apiRequest<RoleOption[]>('/roles')
+  },
+}
+
+export const auditLogApi = {
+  async list(params: {
+    keyword?: string
+    resource?: string
+    result?: string
+    from?: string
+    to?: string
+    page: number
+    pageSize: number
+  }): Promise<OperationLogPage> {
+    const query = new URLSearchParams({
+      page: String(params.page),
+      pageSize: String(params.pageSize),
+    })
+    if (params.keyword) query.set('keyword', params.keyword)
+    if (params.resource) query.set('resource', params.resource)
+    if (params.result) query.set('result', params.result)
+    if (params.from) query.set('from', params.from)
+    if (params.to) query.set('to', params.to)
+
+    return apiRequest<OperationLogPage>(`/operation-logs?${query}`)
   },
 }
