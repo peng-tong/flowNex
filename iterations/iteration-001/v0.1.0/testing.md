@@ -103,18 +103,39 @@
 | WEB-T-001 | Codex 内嵌浏览器登录 | 进入运营工作台，无空白或遮挡 | 通过 |
 | WEB-T-002 | 工作台与主数据页最小冒烟 | 模块状态、表格、筛选和新建入口正常渲染 | 通过 |
 
+### 2.5 操作日志与单仓约束（2026-12-20 追加）
+
+| 用例编号 | 对应需求 | 测试内容 | 预期结果 | 状态 |
+| --- | --- | --- | --- | --- |
+| AUD-T-001 | FR-AUD-001/002 | 管理员登录后查询操作日志 | 出现 `AUTH/LOGIN/SUCCEEDED`，含操作人、用户 ID、业务单号为空、traceId | 通过 |
+| AUD-T-002 | FR-AUD-003/005 | 使用错误密码登录 | 写入 `FAILED` 记录，detail 中 `errorCode=AUTH_INVALID_CREDENTIALS`，密码为 `***` | 通过 |
+| AUD-T-003 | FR-AUD-003 | 审核不存在的采购单 | 接口 404，日志写入 `PURCHASE_ORDER/APPROVE/FAILED` 与错误码，采购单数量不变 | 通过 |
+| AUD-T-004 | FR-AUD-004 | 业务异常回滚后检查日志表 | 失败日志已独立提交，业务事务未留下脏数据 | 通过 |
+| AUD-T-005 | FR-AUD-007 | 按资源、结果、关键字、时间范围查询 | 分页返回且按时间倒序 | 通过 |
+| AUD-T-006 | FR-AUD-008 | 采购员访问操作日志接口 | 返回 403，侧栏不出现入口 | 通过 |
+| AUD-T-007 | FR-AUD-009 | 打开操作日志页面并查看明细 | 列表展示成功/失败记录，抽屉展示格式化 JSON | 通过 |
+| MD-T-010 | FR-MD-008/009 | 已存在启用仓库时再创建启用仓库 | 409 `WAREHOUSE_ACTIVE_LIMIT` | 通过 |
+| MD-T-011 | FR-MD-008 | 将停用仓库编辑为启用 | 409 `WAREHOUSE_ACTIVE_LIMIT` | 通过 |
+| MD-T-012 | FR-MD-009 | 数据库层部分唯一索引 | 绕过应用层直接插入第二个 ACTIVE 仓库被数据库拒绝 | 通过 |
+
 ## 3. 自动化测试结果
 
 后端全量测试：
 
 ```powershell
-scripts\mvn.ps1 -f apps\backend\pom.xml test
+docker run --rm --network host `
+  -v /var/run/docker.sock:/var/run/docker.sock `
+  -v /opt/flownex-work/apps/backend:/src -w /src `
+  maven:3.9.10-eclipse-temurin-21 `
+  mvn -B -ntp -s maven-settings.xml test
 ```
 
 ```text
-Tests run: 40, Failures: 0, Errors: 0, Skipped: 0
+Tests run: 44, Failures: 0, Errors: 0, Skipped: 0
 BUILD SUCCESS
 ```
+
+测试执行方式：Maven 容器挂载宿主机 Docker Socket，Testcontainers 直接使用远程服务器 Docker 26.1.3 拉起 PostgreSQL 17、Redis 7.4、RabbitMQ 4。Ryuk 关闭，测试容器由 Testcontainers 在用例结束时自行停止。
 
 其中新增业务集成测试 `BusinessFlowTest`：
 
@@ -130,6 +151,21 @@ BUILD SUCCESS
 - 拣货、复核、发货、重复发货幂等。
 - RabbitMQ CSV 导入、行级错误和重复导入。
 - 采购员基础角色越权拦截。
+
+本迭代追加的 `OperationAuditFlowTest`：
+
+```text
+Tests run: 4, Failures: 0, Errors: 0, Skipped: 0
+BUILD SUCCESS
+```
+
+覆盖内容：
+
+- 登录成功写入 `AUTH/LOGIN/SUCCEEDED`，带 userId、用户名、traceId。
+- 登录失败写入 `FAILED` 并记录 `errorCode=AUTH_INVALID_CREDENTIALS`，密码字段被替换为 `***`。
+- 审核不存在的采购单写入 `FAILED` 并记录 `PURCHASE_ORDER_NOT_FOUND`，业务数据未变更。
+- 操作日志查询接口分页可用，采购员访问返回 403。
+- 同组织第二个启用仓库在创建与编辑两条路径上均被拒绝，库中 ACTIVE 仓库保持 1 条。
 
 前端构建：
 
@@ -170,20 +206,23 @@ built successfully
 | REG-011 | 前端 TypeScript 检查和生产构建 | 通过 |
 | REG-012 | Docker 五服务健康检查 | 通过 |
 | REG-013 | Codex 内嵌浏览器登录、工作台和主数据页 | 通过 |
+| REG-014 | 采购、库存、订单、履约写接口在加入审计切面后返回值与错误码不变 | 通过 |
+| REG-015 | 业务事务回滚时失败日志仍落库，业务数据不残留 | 通过 |
+| REG-016 | 登录、退出、会话恢复、停用用户失效等认证行为不变 | 通过 |
+| REG-017 | 用户管理创建/编辑与角色分配行为不变 | 通过 |
+| REG-018 | 仓库启用状态相关的采购建单、订单分配取仓逻辑不变 | 通过 |
 
 ## 5. 运行验证
 
 系统地址：
 
 ```text
-http://localhost:8088
+http://123.56.56.97/
 ```
 
-本地默认账号：
+管理员账号：`admin`，密码存放于服务器 `/opt/flownex/apps/.env`（不入库、不写入本文档）。
 
-```text
-admin / flownex_dev_admin
-```
+部署目录：`/opt/flownex`，编排文件 `apps/compose.yml` + `apps/compose.remote.yml`（Web 发布 80，API 与 RabbitMQ 管理台仅监听 `127.0.0.1`）。
 
 Docker 状态：
 
@@ -203,11 +242,17 @@ flownex.event.order     0 messages / 0 consumers
 flownex.event.inventory 0 messages / 0 consumers
 ```
 
-数据库当前保持干净初始状态，仅包含引导管理员账号，outbox 无积压。
+公网验证：`/` 200、`/healthz` 200、`/api/v1/system/ping` 返回 `UP`、未带令牌访问业务接口返回 401、管理员登录后可读取业务列表与操作日志。
+
+数据库当前保持干净初始状态，仅包含引导管理员账号，outbox 无积压；操作日志随真实操作持续累积。
 
 ## 6. 已知限制与待确认项
 
 - 首版不接真实淘宝、京东、抖店、Shopify 等平台，CSV 和模拟渠道是平台数据入口。
 - 不包含退货、售后、物流轨迹、多仓调拨、财务和平台 Webhook。
 - RabbitMQ 死信管理、人工重试和重放页面未纳入本迭代。
+- 操作日志只覆盖写操作（登录、主数据、用户、采购、库存调整、订单、履约），不记录查询类请求。
+- 操作日志首版不提供归档与自动清理策略，按每天 500 单估算可长期保留；明细超过 4000 字符会被截断。
+- 审计写库失败时降级为 `warn` 日志，不阻塞业务；该场景通过单元日志而非用例覆盖。
+- 测试套件在 `@DirtiesContext` 关闭上下文时，定时 outbox 任务会打印一次连接已关闭的告警，属测试期噪声，不影响用例结果。
 - 测试文档等待用户确认；用户确认后本迭代才按完成标准收尾。
