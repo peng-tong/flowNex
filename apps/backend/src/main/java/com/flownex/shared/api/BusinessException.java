@@ -4,7 +4,7 @@ import org.springframework.http.HttpStatus;
 
 import java.util.List;
 
-public final class BusinessException extends RuntimeException {
+public final class BusinessException extends RuntimeException implements ErrorCoded {
 
     private final HttpStatus status;
     private final String code;

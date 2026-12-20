@@ -3,6 +3,7 @@ package com.flownex.auth.api;
 import cn.dev33.satoken.stp.StpUtil;
 import com.flownex.auth.application.AuthService;
 import com.flownex.shared.api.ApiResponse;
+import com.flownex.shared.audit.Audited;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -21,6 +22,7 @@ public class AuthController {
     }
 
     @PostMapping("/login")
+    @Audited(resource = "AUTH", action = "LOGIN", actor = "#request.username()")
     public ApiResponse<LoginResponse> login(@Valid @RequestBody LoginRequest request) {
         return new ApiResponse<>(authService.login(request.username(), request.password()));
     }

@@ -5,6 +5,7 @@ import com.flownex.procurement.api.ProcurementDtos.CreatePurchaseOrderRequest;
 import com.flownex.procurement.api.ProcurementDtos.ReceivePurchaseOrderRequest;
 import com.flownex.procurement.api.ProcurementDtos.RejectPurchaseOrderRequest;
 import com.flownex.procurement.application.ProcurementService;
+import com.flownex.shared.audit.Audited;
 import com.flownex.procurement.domain.ProcurementViews.PurchaseOrderDetail;
 import com.flownex.procurement.domain.ProcurementViews.PurchaseOrderSummary;
 import com.flownex.procurement.domain.ProcurementViews.PurchaseReceiptResult;
@@ -57,6 +58,7 @@ public class ProcurementController {
     }
 
     @PostMapping
+    @Audited(resource = "PURCHASE_ORDER", action = "CREATE", resourceNo = "#result.data().orderNo()")
     public ApiResponse<PurchaseOrderDetail> create(
             @Valid @RequestBody CreatePurchaseOrderRequest request
     ) {
@@ -65,24 +67,28 @@ public class ProcurementController {
     }
 
     @PostMapping("/{id}/submit")
+    @Audited(resource = "PURCHASE_ORDER", action = "SUBMIT", resourceNo = "#result.data().orderNo()")
     public ApiResponse<PurchaseOrderDetail> submit(@PathVariable long id) {
         StpUtil.checkPermission("purchase:submit");
         return new ApiResponse<>(service.submit(id, actorId()));
     }
 
     @PostMapping("/{id}/withdraw")
+    @Audited(resource = "PURCHASE_ORDER", action = "WITHDRAW", resourceNo = "#result.data().orderNo()")
     public ApiResponse<PurchaseOrderDetail> withdraw(@PathVariable long id) {
         StpUtil.checkPermission("purchase:submit");
         return new ApiResponse<>(service.withdraw(id, actorId()));
     }
 
     @PostMapping("/{id}/approve")
+    @Audited(resource = "PURCHASE_ORDER", action = "APPROVE", resourceNo = "#result.data().orderNo()")
     public ApiResponse<PurchaseOrderDetail> approve(@PathVariable long id) {
         StpUtil.checkPermission("purchase:approve");
         return new ApiResponse<>(service.approve(id, actorId()));
     }
 
     @PostMapping("/{id}/reject")
+    @Audited(resource = "PURCHASE_ORDER", action = "REJECT", resourceNo = "#result.data().orderNo()")
     public ApiResponse<PurchaseOrderDetail> reject(
             @PathVariable long id,
             @Valid @RequestBody RejectPurchaseOrderRequest request
@@ -92,6 +98,7 @@ public class ProcurementController {
     }
 
     @PostMapping("/{id}/cancel")
+    @Audited(resource = "PURCHASE_ORDER", action = "CANCEL", resourceNo = "#result.data().orderNo()")
     public ApiResponse<PurchaseOrderDetail> cancel(@PathVariable long id) {
         if (!StpUtil.hasPermission("purchase:create")
                 && !StpUtil.hasPermission("purchase:approve")) {
@@ -104,6 +111,7 @@ public class ProcurementController {
     }
 
     @PostMapping("/{id}/receipts")
+    @Audited(resource = "PURCHASE_ORDER", action = "RECEIVE", resourceNo = "#result.data().receiptNo()")
     public ApiResponse<PurchaseReceiptResult> receive(
             @PathVariable long id,
             @Valid @RequestBody ReceivePurchaseOrderRequest request

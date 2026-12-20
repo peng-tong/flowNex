@@ -37,6 +37,7 @@ public class AuthService {
     public LoginResponse login(String username, String password) {
         AuthUser user = authenticate(username, password);
         StpUtil.login(user.id());
+        StpUtil.getSession().set("username", user.username());
         SaTokenInfo tokenInfo = StpUtil.getTokenInfo();
         return new LoginResponse(
                 tokenInfo.getTokenName(),

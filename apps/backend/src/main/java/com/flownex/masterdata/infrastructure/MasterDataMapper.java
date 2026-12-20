@@ -83,6 +83,22 @@ public interface MasterDataMapper {
     Optional<WarehouseView> findWarehouse(@Param("id") long id);
 
     @Select("""
+            <script>
+            select count(*)
+              from md_warehouse
+             where org_id = #{orgId}
+               and status = 'ACTIVE'
+            <if test="excludeId != null">
+               and id != #{excludeId}
+            </if>
+            </script>
+            """)
+    long countActiveWarehouses(
+            @Param("orgId") long orgId,
+            @Param("excludeId") Long excludeId
+    );
+
+    @Select("""
             select id::text as id,
                    warehouse_id::text as warehouseId,
                    (select name from md_warehouse where id = md_location.warehouse_id) as warehouseName,

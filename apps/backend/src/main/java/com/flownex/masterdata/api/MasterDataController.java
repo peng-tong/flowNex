@@ -7,6 +7,7 @@ import com.flownex.masterdata.api.MasterDataDtos.UpsertSkuRequest;
 import com.flownex.masterdata.api.MasterDataDtos.UpsertSupplierRequest;
 import com.flownex.masterdata.api.MasterDataDtos.UpsertWarehouseRequest;
 import com.flownex.masterdata.application.MasterDataService;
+import com.flownex.shared.audit.Audited;
 import com.flownex.masterdata.domain.MasterDataViews.LocationView;
 import com.flownex.masterdata.domain.MasterDataViews.MasterDataOptions;
 import com.flownex.masterdata.domain.MasterDataViews.OrganizationView;
@@ -62,6 +63,7 @@ public class MasterDataController {
     }
 
     @PostMapping("/warehouses")
+    @Audited(resource = "WAREHOUSE", action = "CREATE", resourceNo = "#result.data().code()")
     public ApiResponse<WarehouseView> createWarehouse(
             @Valid @RequestBody UpsertWarehouseRequest request
     ) {
@@ -70,6 +72,7 @@ public class MasterDataController {
     }
 
     @PutMapping("/warehouses/{id}")
+    @Audited(resource = "WAREHOUSE", action = "UPDATE", resourceNo = "#request.code()")
     public ApiResponse<WarehouseView> updateWarehouse(
             @PathVariable long id,
             @Valid @RequestBody UpsertWarehouseRequest request
@@ -97,6 +100,7 @@ public class MasterDataController {
     }
 
     @PostMapping("/locations")
+    @Audited(resource = "LOCATION", action = "CREATE", resourceNo = "#result.data().code()")
     public ApiResponse<LocationView> createLocation(
             @Valid @RequestBody UpsertLocationRequest request
     ) {
@@ -105,6 +109,7 @@ public class MasterDataController {
     }
 
     @PutMapping("/locations/{id}")
+    @Audited(resource = "LOCATION", action = "UPDATE", resourceNo = "#request.code()")
     public ApiResponse<LocationView> updateLocation(
             @PathVariable long id,
             @Valid @RequestBody UpsertLocationRequest request
@@ -125,6 +130,7 @@ public class MasterDataController {
     }
 
     @PostMapping("/products")
+    @Audited(resource = "PRODUCT", action = "CREATE", resourceNo = "#result.data().code()")
     public ApiResponse<ProductView> createProduct(
             @Valid @RequestBody UpsertProductRequest request
     ) {
@@ -133,6 +139,7 @@ public class MasterDataController {
     }
 
     @PutMapping("/products/{id}")
+    @Audited(resource = "PRODUCT", action = "UPDATE", resourceNo = "#request.code()")
     public ApiResponse<ProductView> updateProduct(
             @PathVariable long id,
             @Valid @RequestBody UpsertProductRequest request
@@ -160,12 +167,14 @@ public class MasterDataController {
     }
 
     @PostMapping("/skus")
+    @Audited(resource = "SKU", action = "CREATE", resourceNo = "#result.data().code()")
     public ApiResponse<SkuView> createSku(@Valid @RequestBody UpsertSkuRequest request) {
         requireMasterData();
         return new ApiResponse<>(service.createSku(request, actorId()));
     }
 
     @PutMapping("/skus/{id}")
+    @Audited(resource = "SKU", action = "UPDATE", resourceNo = "#request.code()")
     public ApiResponse<SkuView> updateSku(
             @PathVariable long id,
             @Valid @RequestBody UpsertSkuRequest request
@@ -186,6 +195,7 @@ public class MasterDataController {
     }
 
     @PostMapping("/suppliers")
+    @Audited(resource = "SUPPLIER", action = "CREATE", resourceNo = "#result.data().code()")
     public ApiResponse<SupplierView> createSupplier(
             @Valid @RequestBody UpsertSupplierRequest request
     ) {
@@ -194,6 +204,7 @@ public class MasterDataController {
     }
 
     @PutMapping("/suppliers/{id}")
+    @Audited(resource = "SUPPLIER", action = "UPDATE", resourceNo = "#request.code()")
     public ApiResponse<SupplierView> updateSupplier(
             @PathVariable long id,
             @Valid @RequestBody UpsertSupplierRequest request

@@ -3,6 +3,7 @@ package com.flownex.auth.api;
 import cn.dev33.satoken.stp.StpUtil;
 import com.flownex.auth.application.UserManagementService;
 import com.flownex.shared.api.ApiResponse;
+import com.flownex.shared.audit.Audited;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -46,6 +47,7 @@ public class UserManagementController {
     }
 
     @PostMapping("/users")
+    @Audited(resource = "USER", action = "CREATE", resourceNo = "#request.username()")
     public ApiResponse<UserResponse> createUser(
             @Valid @RequestBody CreateUserRequest request
     ) {
@@ -57,6 +59,7 @@ public class UserManagementController {
     }
 
     @PutMapping("/users/{id}")
+    @Audited(resource = "USER", action = "UPDATE", resourceNo = "#id")
     public ApiResponse<UserResponse> updateUser(
             @PathVariable long id,
             @Valid @RequestBody UpdateUserRequest request

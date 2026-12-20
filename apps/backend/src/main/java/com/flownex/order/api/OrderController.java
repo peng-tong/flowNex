@@ -7,6 +7,7 @@ import com.flownex.order.application.OrderService;
 import com.flownex.order.domain.OrderViews.OrderDetail;
 import com.flownex.order.domain.OrderViews.OrderSummary;
 import com.flownex.shared.api.ApiResponse;
+import com.flownex.shared.audit.Audited;
 import com.flownex.shared.api.PageResponse;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
@@ -56,6 +57,7 @@ public class OrderController {
     }
 
     @PostMapping
+    @Audited(resource = "ORDER", action = "CREATE", resourceNo = "#result.data().orderNo()")
     public ApiResponse<OrderDetail> create(
             @Valid @RequestBody CreateOrderRequest request
     ) {
@@ -64,6 +66,7 @@ public class OrderController {
     }
 
     @PostMapping("/simulate")
+    @Audited(resource = "ORDER", action = "SIMULATE", resourceNo = "#result.data().orderNo()")
     public ApiResponse<OrderDetail> simulate(
             @Valid @RequestBody SimulateOrderRequest request
     ) {
@@ -72,12 +75,14 @@ public class OrderController {
     }
 
     @PostMapping("/{id}/allocate")
+    @Audited(resource = "ORDER", action = "ALLOCATE", resourceNo = "#result.data().orderNo()")
     public ApiResponse<OrderDetail> allocate(@PathVariable long id) {
         StpUtil.checkPermission("order:allocate");
         return new ApiResponse<>(service.allocate(id, actorId()));
     }
 
     @PostMapping("/{id}/cancel")
+    @Audited(resource = "ORDER", action = "CANCEL", resourceNo = "#result.data().orderNo()")
     public ApiResponse<OrderDetail> cancel(@PathVariable long id) {
         StpUtil.checkPermission("order:cancel");
         return new ApiResponse<>(service.cancel(id, actorId()));

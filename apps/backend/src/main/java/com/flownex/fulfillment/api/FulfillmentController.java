@@ -7,6 +7,7 @@ import com.flownex.fulfillment.application.FulfillmentService;
 import com.flownex.fulfillment.domain.FulfillmentViews.PickTaskView;
 import com.flownex.fulfillment.domain.FulfillmentViews.ShipmentView;
 import com.flownex.shared.api.ApiResponse;
+import com.flownex.shared.audit.Audited;
 import com.flownex.shared.api.PageResponse;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
@@ -48,12 +49,14 @@ public class FulfillmentController {
     }
 
     @PostMapping("/pick-tasks/{id}/start")
+    @Audited(resource = "PICK_TASK", action = "START", resourceNo = "#result.data().taskNo()")
     public ApiResponse<PickTaskView> startPickTask(@PathVariable long id) {
         StpUtil.checkPermission("fulfillment:pick");
         return new ApiResponse<>(service.startPickTask(id, actorId()));
     }
 
     @PostMapping("/pick-tasks/{id}/complete")
+    @Audited(resource = "PICK_TASK", action = "COMPLETE", resourceNo = "#result.data().taskNo()")
     public ApiResponse<PickTaskView> completePickTask(
             @PathVariable long id,
             @Valid @RequestBody CompletePickTaskRequest request
@@ -67,6 +70,7 @@ public class FulfillmentController {
     }
 
     @PostMapping("/orders/{id}/ship")
+    @Audited(resource = "SHIPMENT", action = "CREATE", resourceNo = "#result.data().shipmentNo()")
     public ApiResponse<ShipmentView> ship(
             @PathVariable long id,
             @Valid @RequestBody ShipOrderRequest request

@@ -7,6 +7,7 @@ import com.flownex.inventory.domain.InventoryViews.AdjustmentView;
 import com.flownex.inventory.domain.InventoryViews.LedgerView;
 import com.flownex.inventory.domain.InventoryViews.StockView;
 import com.flownex.shared.api.ApiResponse;
+import com.flownex.shared.audit.Audited;
 import com.flownex.shared.api.PageResponse;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
@@ -78,6 +79,7 @@ public class InventoryController {
     }
 
     @PostMapping("/adjustments")
+    @Audited(resource = "INVENTORY_ADJUSTMENT", action = "CREATE", resourceNo = "#result.data().adjustmentNo()")
     public ApiResponse<AdjustmentView> createAdjustment(
             @Valid @RequestBody CreateAdjustmentRequest request
     ) {

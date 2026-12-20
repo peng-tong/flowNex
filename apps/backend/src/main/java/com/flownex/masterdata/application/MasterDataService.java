@@ -69,16 +69,19 @@ public class MasterDataService {
     @Transactional
     public WarehouseView createWarehouse(UpsertWarehouseRequest request, long actorId) {
         OrganizationView organization = currentOrganization();
+        long orgId = Long.parseLong(organization.id());
+        String status = normalizeStatusOrDefault(request.status());
+        requireSingleActiveWarehouse(orgId, status, null);
         try {
             mapper.insertWarehouse(
-                    Long.parseLong(organization.id()),
+                    orgId,
                     normalizeCode(request.code()),
                     request.name().trim(),
-                    normalizeStatusOrDefault(request.status()),
+                    status,
                     actorId
             );
         } catch (DataIntegrityViolationException exception) {
-            throw duplicate("WAREHOUSE_CODE_EXISTS", "Warehouse code already exists");
+            throw warehouseConstraintViolation(exception);
         }
         return mapper.findWarehouses(request.code().trim(), "", 1, 0).stream()
                 .findFirst()
@@ -91,21 +94,23 @@ public class MasterDataService {
             UpsertWarehouseRequest request,
             long actorId
     ) {
-        mapper.findWarehouse(id)
+        WarehouseView existing = mapper.findWarehouse(id)
                 .orElseThrow(() -> BusinessException.notFound(
                         "WAREHOUSE_NOT_FOUND",
                         "Warehouse does not exist"
                 ));
+        String status = normalizeStatusOrExisting(request.status(), "ACTIVE");
+        requireSingleActiveWarehouse(Long.parseLong(existing.orgId()), status, id);
         try {
             mapper.updateWarehouse(
                     id,
                     normalizeCode(request.code()),
                     request.name().trim(),
-                    normalizeStatusOrExisting(request.status(), "ACTIVE"),
+                    status,
                     actorId
             );
         } catch (DataIntegrityViolationException exception) {
-            throw duplicate("WAREHOUSE_CODE_EXISTS", "Warehouse code already exists");
+            throw warehouseConstraintViolation(exception);
         }
         return mapper.findWarehouse(id).orElseThrow();
     }
@@ -398,6 +403,32 @@ public class MasterDataService {
 
     private BusinessException duplicate(String code, String message) {
         return BusinessException.conflict(code, message);
+    }
+
+    private void requireSingleActiveWarehouse(long orgId, String status, Long excludeId) {
+        if (!"ACTIVE".equals(status)) {
+            return;
+        }
+        if (mapper.countActiveWarehouses(orgId, excludeId) > 0) {
+            throw BusinessException.conflict(
+                    "WAREHOUSE_ACTIVE_LIMIT",
+                    "Only one active warehouse is allowed for the current organization"
+            );
+        }
+    }
+
+    private BusinessException warehouseConstraintViolation(
+            DataIntegrityViolationException exception
+    ) {
+        Throwable cause = exception.getMostSpecificCause();
+        String message = cause == null ? null : cause.getMessage();
+        if (message != null && message.contains("uq_md_warehouse_active_per_org")) {
+            return BusinessException.conflict(
+                    "WAREHOUSE_ACTIVE_LIMIT",
+                    "Only one active warehouse is allowed for the current organization"
+            );
+        }
+        return duplicate("WAREHOUSE_CODE_EXISTS", "Warehouse code already exists");
     }
 
     private String normalizeKeyword(String value) {

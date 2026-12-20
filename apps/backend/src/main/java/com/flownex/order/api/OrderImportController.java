@@ -5,6 +5,7 @@ import com.flownex.order.application.OrderImportService;
 import com.flownex.order.domain.OrderImportViews.ImportBatchDetail;
 import com.flownex.order.domain.OrderImportViews.ImportBatchView;
 import com.flownex.shared.api.ApiResponse;
+import com.flownex.shared.audit.Audited;
 import com.flownex.shared.api.PageResponse;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -47,6 +48,7 @@ public class OrderImportController {
     }
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @Audited(resource = "ORDER_IMPORT", action = "UPLOAD", resourceNo = "#result.data().fileName()")
     public ApiResponse<ImportBatchView> upload(
             @RequestPart("file") MultipartFile file
     ) {
