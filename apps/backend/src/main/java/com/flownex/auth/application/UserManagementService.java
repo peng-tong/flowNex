@@ -2,7 +2,6 @@ package com.flownex.auth.application;
 
 import cn.dev33.satoken.stp.StpUtil;
 import com.flownex.auth.api.CreateUserRequest;
-import com.flownex.auth.api.RoleResponse;
 import com.flownex.auth.api.UpdateUserRequest;
 import com.flownex.auth.api.UserPageResponse;
 import com.flownex.auth.api.UserResponse;
@@ -119,17 +118,6 @@ public class UserManagementService {
 
         return toResponse(mapper.findById(id)
                 .orElseThrow(AuthBusinessException::userNotFound));
-    }
-
-    public List<RoleResponse> listRoles() {
-        return mapper.findActiveRoles()
-                .stream()
-                .map(role -> new RoleResponse(
-                        Long.toString(role.id()),
-                        role.code(),
-                        role.name()
-                ))
-                .toList();
     }
 
     private List<AuthRole> validateRoles(List<String> requestedCodes) {

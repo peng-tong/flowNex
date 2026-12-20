@@ -56,9 +56,9 @@ public interface AuthUserMapper {
 
     @Select("""
             select distinct permission.code
-              from sys_permission permission
-              join sys_role_permission role_permission
-                on role_permission.permission_id = permission.id
+              from sys_resource permission
+              join sys_role_resource role_permission
+                on role_permission.resource_id = permission.id
               join sys_user_role user_role
                 on user_role.role_id = role_permission.role_id
               join sys_role role
