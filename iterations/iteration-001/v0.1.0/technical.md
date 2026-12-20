@@ -647,3 +647,53 @@ create unique index uq_md_warehouse_active_per_org
 - 认证与权限判定：所有受保护接口的鉴权路径不变，仅配置来源被修改。
 - 用户管理页：角色下拉仍走 `GET /api/v1/roles`，行为不变。
 - 操作日志：新增 `ROLE/UPDATE_PERMISSIONS` 记录，日志页面筛选与展示需要能正常显示该资源。
+
+### 17.3 2026-12-20 修订：资源化 RBAC
+
+对应需求 `10.5`，取代 17.2 的单角色权限矩阵实现。
+
+#### 17.3.1 表结构（V5 迁移）
+
+| 变更 | 说明 |
+| --- | --- |
+| `sys_permission` → `sys_resource` | 新增 `name`、`type`（MENU/ACTION）、`parent_code`、`route_path`、`sort_no` |
+| `sys_role_permission` → `sys_role_resource` | 列 `permission_id` 改为 `resource_id`，语义变为角色↔资源 |
+| 数据补种 | 8 个菜单资源 + 17 个操作资源（原权限码），操作通过 `parent_code` 挂到菜单 |
+| 角色中文化 | `PURCHASER` → 采购员，`WAREHOUSE_OPERATOR` → 仓库操作员 |
+| 默认授权 | 三个默认角色补挂各自可见菜单 |
+
+菜单资源与路由：`menu:masterdata`、`menu:procurement`、`menu:inventory`、`menu:orders`、`menu:fulfillment`、`menu:system`、`menu:audit`、`menu:roles`。前端路由与侧栏改为按菜单资源码守卫，接口仍用操作码校验。
+
+#### 17.3.2 接口
+
+| 方法 | 路径 | 说明 |
+| --- | --- | --- |
+| `GET` | `/api/v1/resources` | 资源清单（只读，含类型、父级、路由） |
+| `GET` | `/api/v1/roles` | 角色列表，附用户数与资源数 |
+| `POST` | `/api/v1/roles` | 新建角色（编码唯一） |
+| `PUT` | `/api/v1/roles/{code}` | 重命名角色 |
+| `DELETE` | `/api/v1/roles/{code}` | 删除角色（内置与占用保护） |
+| `GET` | `/api/v1/roles/{code}/resources` | 角色资源与授予状态 |
+| `PUT` | `/api/v1/roles/{code}/resources` | 整体替换角色资源 |
+
+全部要求 `system:manage`；写接口分别记录 `ROLE/CREATE`、`ROLE/RENAME`、`ROLE/DELETE`、`ROLE/UPDATE_PERMISSIONS` 审计日志。
+
+#### 17.3.3 角色删除与保护
+
+- `ADMIN` 不可删除（`ROLE_BUILTIN_PROTECTED`）。
+- 仍被 `sys_user_role` 引用的角色不可删除（`ROLE_IN_USE`），需先把用户改到其他角色。
+- 删除时先清理 `sys_role_resource` 再删 `sys_role`，整个过程在一个事务内。
+
+#### 17.3.4 前端
+
+单页三页签：
+
+1. 角色：表格展示角色、编码、用户数、资源数，支持新建、重命名、删除。
+2. 资源：只读树形清单，展示菜单及其下属操作、编码、类型与路由。
+3. 权限：选择角色后按菜单分组勾选资源，勾选菜单联动其下操作；`ADMIN` 的 `system:manage` 锁定。
+
+#### 17.3.5 回归影响面
+
+- 所有路由与侧栏守卫从操作码改为菜单码，需回归各角色的可见菜单。
+- 鉴权链路的 SQL 由 `sys_permission` 改为 `sys_resource`，认证与 403 行为需回归。
+- 用户管理页角色下拉复用了新的 `GET /roles`，字段扩展但 `code`/`name` 不变。
