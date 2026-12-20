@@ -613,3 +613,37 @@ create unique index uq_md_warehouse_active_per_org
 - 所有被 `@Audited` 标注的写接口：返回值、状态码、错误码必须与本迭代前一致。
 - 采购、库存、订单、履约主流程事务行为不变（切面不参与事务边界）。
 - 仓库状态变更相关：主数据页面、采购建单校验、订单分配取仓。
+
+### 17.2 2026-12-20 追加：角色与权限维护
+
+对应需求：`FR-AUTH-006 ~ 008`。不新增数据表，复用 `sys_role`、`sys_permission`、`sys_role_permission`。
+
+#### 17.2.1 接口
+
+| 方法 | 路径 | 说明 |
+| --- | --- | --- |
+| `GET` | `/api/v1/roles/{code}/permissions` | 返回角色信息 + 全部权限点（含 `granted` 标记） |
+| `PUT` | `/api/v1/roles/{code}/permissions` | 以请求体 `{"permissionCodes":[...]}` 整体替换该角色权限 |
+
+两个接口均要求 `system:manage`；写接口加 `@Audited(resource="ROLE", action="UPDATE_PERMISSIONS", resourceNo="#code")`。
+
+#### 17.2.2 实现要点
+
+- 查询：一次取全部权限定义，再一次取该角色已授权编码，在应用层合并成 `granted` 视图，避免 N+1。
+- 写入：事务内 `delete from sys_role_permission where role_id = ?` 后按编码逐条 `insert ... select id from sys_permission where code = ?`，天然校验外键。
+- 校验顺序：角色存在且启用 → 编码均存在（否则 400 并列出未知编码）→ ADMIN 保护（否则 409）→ 落库。
+- 去重与排序：入参 `distinct + sorted`，保证幂等。
+
+#### 17.2.3 生效机制
+
+现有实现没有权限缓存：`AuthPermissionProvider` 每次鉴权都通过 `AuthUserMapper.findPermissionCodes` 查库。因此保存后下一个请求即生效，无需清缓存或强制重新登录。若后续引入缓存，必须在本接口写入成功后按角色失效对应缓存，本条作为约束记录在此。
+
+#### 17.2.4 前端
+
+新增 `RolePermissionView`，路由 `/roles`，侧栏归入系统管理，按 `system:manage` 过滤。左侧角色列表，右侧按模块分组的权限勾选表；`ADMIN` 的 `system:manage` 勾选框禁用并给出说明；保存后重新拉取，未保存修改可重置。
+
+#### 17.2.5 回归影响面
+
+- 认证与权限判定：所有受保护接口的鉴权路径不变，仅配置来源被修改。
+- 用户管理页：角色下拉仍走 `GET /api/v1/roles`，行为不变。
+- 操作日志：新增 `ROLE/UPDATE_PERMISSIONS` 记录，日志页面筛选与展示需要能正常显示该资源。
