@@ -69,14 +69,47 @@ const resourceRows = computed<ResourceRow[]>(() => {
   return rows
 })
 
-const grantGroups = computed(() =>
-  menus.value.map((menu) => ({
-    menu,
-    actions: roleResources.value.filter(
-      (resource) => resource.parentCode === menu.code,
-    ),
-  })),
+interface GrantRow {
+  key: string
+  code: string
+  name: string
+  type: 'MENU' | 'ACTION'
+  routePath: string | null
+  description: string
+  children?: GrantRow[]
+}
+
+const menuTree = computed<GrantRow[]>(() =>
+  menus.value.map((menu) => {
+    const actions = roleResources.value
+      .filter((resource) => resource.parentCode === menu.code)
+      .map((action) => ({
+        key: action.code,
+        code: action.code,
+        name: action.name,
+        type: 'ACTION' as const,
+        routePath: action.routePath,
+        description: action.description,
+      }))
+    return {
+      key: menu.code,
+      code: menu.code,
+      name: menu.name,
+      type: 'MENU' as const,
+      routePath: menu.routePath,
+      description: menu.description,
+      children: actions.length > 0 ? actions : undefined,
+    }
+  }),
 )
+
+const grantColumns = [
+  { title: '资源', key: 'name' },
+  { title: '编码', key: 'code', width: 220 },
+  { title: '路由', key: 'routePath', width: 150 },
+  { title: '说明', key: 'description', width: 320 },
+  { title: '授权', key: 'granted', width: 96, align: 'center' as const },
+]
 
 const activeRole = computed(
   () => roles.value.find((role) => role.code === selectedRole.value) || null,
@@ -162,29 +195,63 @@ async function switchRole(code: string): Promise<void> {
   }
 }
 
-function toggle(code: string): void {
+function hasCode(code: string): boolean {
+  return granted.value.includes(code)
+}
+
+function groupCodes(menuCode: string): string[] {
+  return [
+    menuCode,
+    ...roleResources.value
+      .filter((resource) => resource.parentCode === menuCode)
+      .map((resource) => resource.code),
+  ]
+}
+
+function menuState(menuCode: string): { checked: boolean; indeterminate: boolean } {
+  const codes = groupCodes(menuCode)
+  const selected = codes.filter((code) => granted.value.includes(code)).length
+  return {
+    checked: selected === codes.length,
+    indeterminate: selected > 0 && selected < codes.length,
+  }
+}
+
+function setCode(code: string, checked: boolean): void {
   if (isLocked(code)) return
-  granted.value = granted.value.includes(code)
-    ? granted.value.filter((item) => item !== code)
-    : [...granted.value, code]
+  const next = new Set(granted.value)
+  if (checked) {
+    next.add(code)
+  } else {
+    next.delete(code)
+  }
+  granted.value = [...next]
 }
 
-function toggleMenu(menuCode: string): void {
-  const actions = roleResources.value
-    .filter((resource) => resource.parentCode === menuCode)
-    .map((resource) => resource.code)
-  const group = [menuCode, ...actions]
-  const allSelected = group.every((code) => granted.value.includes(code))
-  granted.value = allSelected
-    ? granted.value.filter((code) => !group.includes(code))
-    : [...new Set([...granted.value, ...group])]
+function setMenu(menuCode: string, checked: boolean): void {
+  const next = new Set(granted.value)
+  for (const code of groupCodes(menuCode)) {
+    if (isLocked(code)) {
+      next.add(code)
+      continue
+    }
+    if (checked) {
+      next.add(code)
+    } else {
+      next.delete(code)
+    }
+  }
+  granted.value = [...next]
 }
 
-function isMenuChecked(menuCode: string): boolean {
-  const actions = roleResources.value
-    .filter((resource) => resource.parentCode === menuCode)
+function selectAll(): void {
+  granted.value = roleResources.value.map((resource) => resource.code)
+}
+
+function clearAll(): void {
+  granted.value = roleResources.value
+    .filter((resource) => isLocked(resource.code))
     .map((resource) => resource.code)
-  return [menuCode, ...actions].every((code) => granted.value.includes(code))
 }
 
 function resetGrants(): void {
@@ -453,44 +520,62 @@ onMounted(() => {
                 :options="roles.map((role) => ({ label: role.name, value: role.code }))"
                 @change="switchRole"
               />
+              <span class="picker-hint">
+                已授 {{ granted.length }} / {{ roleResources.length }} 项
+              </span>
             </div>
-            <span class="picker-hint">
-              已选 {{ granted.length }} / {{ roleResources.length }} 项，勾选菜单会同时授予其下全部操作
-            </span>
+            <div class="picker-actions">
+              <a-button size="small" @click="selectAll">全选</a-button>
+              <a-button size="small" @click="clearAll">清空</a-button>
+            </div>
           </div>
 
-          <a-spin :spinning="loading">
-            <div class="grant-groups">
-              <div v-for="group in grantGroups" :key="group.menu.code" class="grant-group">
-                <label class="grant-menu">
-                  <a-checkbox
-                    :checked="isMenuChecked(group.menu.code)"
-                    @change="toggleMenu(group.menu.code)"
-                  />
-                  <span class="grant-menu-text">
-                    <strong>{{ group.menu.name }}</strong>
-                    <small class="mono">{{ group.menu.code }}</small>
-                  </span>
-                </label>
-                <label
-                  v-for="action in group.actions"
-                  :key="action.code"
-                  class="grant-action"
-                  :class="{ locked: isLocked(action.code) }"
+          <a-table
+            :columns="grantColumns"
+            :data-source="menuTree"
+            :loading="loading"
+            :pagination="false"
+            :default-expand-all-rows="true"
+            row-key="key"
+            size="middle"
+            :scroll="{ x: 1000 }"
+          >
+            <template #bodyCell="{ column, record }">
+              <template v-if="column.key === 'name'">
+                <span :class="['grant-name', { child: record.type === 'ACTION' }]">
+                  {{ record.name }}
+                </span>
+              </template>
+              <template v-else-if="column.key === 'code'">
+                <span class="mono">{{ record.code }}</span>
+              </template>
+              <template v-else-if="column.key === 'routePath'">
+                <span class="mono">{{ record.routePath || '-' }}</span>
+              </template>
+              <template v-else-if="column.key === 'description'">
+                <span class="muted">{{ record.description }}</span>
+              </template>
+              <template v-else-if="column.key === 'granted'">
+                <a-tooltip
+                  v-if="isLocked(record.code)"
+                  title="管理员必须保留 system:manage，避免配置后无法再进入本页面"
                 >
-                  <a-checkbox
-                    :checked="granted.includes(action.code)"
-                    :disabled="isLocked(action.code)"
-                    @change="toggle(action.code)"
-                  />
-                  <span class="grant-action-text">
-                    <strong>{{ action.name }}</strong>
-                    <small class="mono">{{ action.code }}</small>
-                  </span>
-                </label>
-              </div>
-            </div>
-          </a-spin>
+                  <a-checkbox :checked="true" disabled />
+                </a-tooltip>
+                <a-checkbox
+                  v-else-if="record.type === 'MENU'"
+                  :checked="menuState(record.code).checked"
+                  :indeterminate="menuState(record.code).indeterminate"
+                  @change="(event: any) => setMenu(record.code, Boolean(event.target.checked))"
+                />
+                <a-checkbox
+                  v-else
+                  :checked="hasCode(record.code)"
+                  @change="(event: any) => setCode(record.code, Boolean(event.target.checked))"
+                />
+              </template>
+            </template>
+          </a-table>
 
           <p v-if="selectedRole === 'ADMIN'" class="surface-note">
             管理员角色的 system:manage 已锁定，避免误配置后无法再进入本页面。
@@ -625,71 +710,24 @@ onMounted(() => {
   font-size: 12px;
 }
 
-.grant-groups {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
-  gap: 2px 26px;
-  padding: 14px 18px 18px;
-}
-
-.grant-group {
-  padding: 6px 0 10px;
-  min-width: 0;
-}
-
-.grant-menu {
+.picker-actions {
   display: flex;
-  align-items: center;
-  gap: 9px;
-  padding: 7px 6px;
-  border-radius: 5px;
-  cursor: pointer;
+  gap: 8px;
 }
 
-.grant-menu:hover {
-  background: var(--surface-muted, #f5f6f8);
-}
-
-.grant-menu-text,
-.grant-action-text {
-  display: grid;
-  min-width: 0;
-  gap: 1px;
-}
-
-.grant-menu-text strong {
+.grant-name {
   color: var(--ink-900);
-  font-size: 13px;
-  font-weight: 650;
+  font-weight: 600;
 }
 
-.grant-menu-text small,
-.grant-action-text small {
-  color: var(--ink-500);
-  font-size: 11px;
-}
-
-.grant-action {
-  display: flex;
-  align-items: flex-start;
-  gap: 9px;
-  padding: 5px 6px 5px 28px;
-  border-radius: 5px;
-  cursor: pointer;
-}
-
-.grant-action:hover {
-  background: var(--surface-muted, #f7f8fa);
-}
-
-.grant-action.locked {
-  cursor: not-allowed;
-}
-
-.grant-action-text strong {
+.grant-name.child {
   color: var(--ink-700);
-  font-size: 12.5px;
-  font-weight: 500;
+  font-weight: 400;
+}
+
+.muted {
+  color: var(--ink-500);
+  font-size: 12px;
 }
 
 @media (max-width: 640px) {
