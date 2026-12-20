@@ -118,6 +118,18 @@
 | MD-T-011 | FR-MD-008 | 将停用仓库编辑为启用 | 409 `WAREHOUSE_ACTIVE_LIMIT` | 通过 |
 | MD-T-012 | FR-MD-009 | 数据库层部分唯一索引 | 绕过应用层直接插入第二个 ACTIVE 仓库被数据库拒绝 | 通过 |
 
+### 2.6 角色与权限维护（2026-12-20 追加）
+
+| 用例编号 | 对应需求 | 测试内容 | 预期结果 | 状态 |
+| --- | --- | --- | --- | --- |
+| ROLE-T-001 | FR-AUTH-006 | 管理员查询采购员权限 | 返回 17 个权限点，含说明与 granted 标记，采购员为 4 个 | 通过 |
+| ROLE-T-002 | FR-AUTH-008 | 给采购员追加库存查看后，用同一令牌访问库存接口 | 无需重新登录即返回 200 | 通过 |
+| ROLE-T-003 | FR-AUTH-008 | 取消采购员 `purchase:view` 后访问采购列表 | 立即返回 403 | 通过 |
+| ROLE-T-004 | FR-AUTH-008 | 保存角色权限 | 写入 `ROLE/UPDATE_PERMISSIONS` 操作日志，业务单号为角色编码 | 通过 |
+| ROLE-T-005 | FR-AUTH-008 | 移除 ADMIN 的 `system:manage` | 409 `ROLE_PERMISSION_PROTECTED`，库中 ADMIN 权限数不变 | 通过 |
+| ROLE-T-006 | FR-AUTH-008 | 提交不存在的权限编码 | 400 `ROLE_PERMISSION_UNKNOWN` | 通过 |
+| ROLE-T-007 | FR-AUTH-007 | 采购员访问角色权限查询与保存 | 均返回 403，侧栏无入口 | 通过 |
+
 ## 3. 自动化测试结果
 
 后端全量测试：
@@ -131,7 +143,7 @@ docker run --rm --network host `
 ```
 
 ```text
-Tests run: 44, Failures: 0, Errors: 0, Skipped: 0
+Tests run: 49, Failures: 0, Errors: 0, Skipped: 0
 BUILD SUCCESS
 ```
 
@@ -166,6 +178,21 @@ BUILD SUCCESS
 - 审核不存在的采购单写入 `FAILED` 并记录 `PURCHASE_ORDER_NOT_FOUND`，业务数据未变更。
 - 操作日志查询接口分页可用，采购员访问返回 403。
 - 同组织第二个启用仓库在创建与编辑两条路径上均被拒绝，库中 ACTIVE 仓库保持 1 条。
+
+本迭代追加的 `RolePermissionFlowTest`：
+
+```text
+Tests run: 5, Failures: 0, Errors: 0, Skipped: 0
+BUILD SUCCESS
+```
+
+覆盖内容：
+
+- 权限矩阵返回 17 个权限点与授予状态，采购员初始 4 个。
+- 授予 `inventory:view` 后同一会话立即放行，撤销 `purchase:view` 后立即 403。
+- 角色权限变更写入 `ROLE/UPDATE_PERMISSIONS` 操作日志。
+- ADMIN 移除 `system:manage` 被拒绝且数据不变。
+- 未知权限编码 400，采购员访问 403。
 
 前端构建：
 
@@ -211,6 +238,9 @@ built successfully
 | REG-016 | 登录、退出、会话恢复、停用用户失效等认证行为不变 | 通过 |
 | REG-017 | 用户管理创建/编辑与角色分配行为不变 | 通过 |
 | REG-018 | 仓库启用状态相关的采购建单、订单分配取仓逻辑不变 | 通过 |
+| REG-019 | 角色权限变更后，认证、会话恢复与菜单过滤仍按最新配置生效 | 通过 |
+| REG-020 | 用户管理页角色下拉（`GET /api/v1/roles`）行为不变 | 通过 |
+| REG-021 | 操作日志新增 `ROLE` 资源后，查询接口与页面筛选正常 | 通过 |
 
 ## 5. 运行验证
 
