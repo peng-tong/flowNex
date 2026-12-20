@@ -1,0 +1,783 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <title>FlowNex UI 方向探索</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="concept-switcher" aria-label="切换 UI 方案">
+      <span class="switcher-label">方案</span>
+      <button class="switcher-button is-active" type="button" data-target="studio">
+        <b>01</b><span>画布</span>
+      </button>
+      <button class="switcher-button" type="button" data-target="ledger">
+        <b>02</b><span>台账</span>
+      </button>
+      <button class="switcher-button" type="button" data-target="nightops">
+        <b>03</b><span>夜航</span>
+      </button>
+      <button class="switcher-button" type="button" data-target="atlas">
+        <b>04</b><span>库图</span>
+      </button>
+      <button class="switcher-button" type="button" data-target="tiles">
+        <b>05</b><span>色块</span>
+      </button>
+    </div>
+
+    <!-- 01 · Studio -->
+    <section class="concept studio" data-concept="studio" aria-label="画布方案">
+      <aside class="studio-rail">
+        <a class="studio-logo" href="#" aria-label="FlowNex">
+          <span>F</span>
+        </a>
+        <nav class="studio-nav" aria-label="主导航">
+          <button class="rail-button is-active" type="button" title="工作台" aria-label="工作台">
+            <i data-lucide="layout-dashboard"></i>
+          </button>
+          <button class="rail-button" type="button" title="采购管理" aria-label="采购管理">
+            <i data-lucide="shopping-cart"></i>
+          </button>
+          <button class="rail-button" type="button" title="库存管理" aria-label="库存管理">
+            <i data-lucide="warehouse"></i>
+          </button>
+          <button class="rail-button" type="button" title="订单管理" aria-label="订单管理">
+            <i data-lucide="clipboard-list"></i>
+          </button>
+          <button class="rail-button" type="button" title="履约管理" aria-label="履约管理">
+            <i data-lucide="truck"></i>
+          </button>
+          <button class="rail-button" type="button" title="主数据" aria-label="主数据">
+            <i data-lucide="boxes"></i>
+          </button>
+        </nav>
+        <div class="studio-rail-foot">
+          <button class="rail-button" type="button" title="设置" aria-label="设置">
+            <i data-lucide="settings-2"></i>
+          </button>
+          <button class="studio-avatar" type="button" aria-label="个人账户">林</button>
+        </div>
+      </aside>
+
+      <div class="studio-shell">
+        <header class="studio-topbar">
+          <div class="studio-page-id">
+            <h1>运营工作台</h1>
+            <p>12月20日，周日 · 本地单仓</p>
+          </div>
+          <label class="studio-search">
+            <i data-lucide="search"></i>
+            <input type="search" placeholder="搜索订单、SKU、供应商" />
+            <span>⌘ K</span>
+          </label>
+          <div class="studio-top-actions">
+            <span class="studio-live-dot">全部系统正常</span>
+            <button class="studio-icon-button" type="button" aria-label="通知">
+              <i data-lucide="bell"></i>
+              <span class="notification-dot"></span>
+            </button>
+          </div>
+        </header>
+
+        <main class="studio-main">
+          <section class="studio-intro">
+            <div>
+              <p class="studio-context">运营总览</p>
+              <h2>今天有 <em>48</em> 个订单等待推进。</h2>
+              <p>采购、库存和履约状态已汇总到同一视图，优先处理即将超时的任务。</p>
+            </div>
+            <div class="studio-actions">
+              <button class="btn-ghost" type="button">
+                <i data-lucide="download"></i>
+                导出日报
+              </button>
+              <button class="btn-primary" type="button">
+                处理待办
+                <i data-lucide="arrow-up-right"></i>
+              </button>
+            </div>
+          </section>
+
+          <section class="studio-stats" aria-label="今日关键数据">
+            <article class="studio-stat">
+              <span class="stat-icon mint"><i data-lucide="package-check"></i></span>
+              <div><p>今日已发货</p><strong>194</strong><small>较昨日 +12.4%</small></div>
+              <span class="stat-spark mint-spark"></span>
+            </article>
+            <article class="studio-stat">
+              <span class="stat-icon blue"><i data-lucide="clock-3"></i></span>
+              <div><p>平均履约时长</p><strong>42<small>分钟</small></strong><small>目标 50 分钟内</small></div>
+              <span class="stat-spark blue-spark"></span>
+            </article>
+            <article class="studio-stat">
+              <span class="stat-icon orange"><i data-lucide="triangle-alert"></i></span>
+              <div><p>低库存 SKU</p><strong>12</strong><small>其中 3 个即将缺货</small></div>
+              <span class="stat-spark orange-spark"></span>
+            </article>
+            <article class="studio-stat">
+              <span class="stat-icon violet"><i data-lucide="chart-no-axes-combined"></i></span>
+              <div><p>今日订单量</p><strong>286</strong><small>目标完成 81%</small></div>
+              <span class="stat-spark violet-spark"></span>
+            </article>
+          </section>
+
+          <section class="studio-grid">
+            <article class="studio-panel studio-flow">
+              <header class="panel-title-row">
+                <div>
+                  <h3>订单流转</h3>
+                  <p>从分配到出库的实时分布</p>
+                </div>
+                <button class="panel-menu" type="button" aria-label="更多操作">
+                  <i data-lucide="ellipsis"></i>
+                </button>
+              </header>
+              <div class="flow-total">
+                <strong>286</strong>
+                <span>今日订单总量</span>
+                <span class="flow-trend"><i data-lucide="trending-up"></i> 18.2%</span>
+              </div>
+              <div class="flow-lane">
+                <div class="flow-stage">
+                  <span class="stage-dot blue-dot"></span>
+                  <p>待分配</p>
+                  <strong>48</strong>
+                  <small>17%</small>
+                </div>
+                <span class="flow-connector"><i data-lucide="chevron-right"></i></span>
+                <div class="flow-stage">
+                  <span class="stage-dot orange-dot"></span>
+                  <p>待拣货</p>
+                  <strong>26</strong>
+                  <small>9%</small>
+                </div>
+                <span class="flow-connector"><i data-lucide="chevron-right"></i></span>
+                <div class="flow-stage">
+                  <span class="stage-dot violet-dot"></span>
+                  <p>待发货</p>
+                  <strong>18</strong>
+                  <small>6%</small>
+                </div>
+                <span class="flow-connector"><i data-lucide="chevron-right"></i></span>
+                <div class="flow-stage">
+                  <span class="stage-dot mint-dot"></span>
+                  <p>已发货</p>
+                  <strong>194</strong>
+                  <small>68%</small>
+                </div>
+              </div>
+              <div class="flow-bar" aria-label="订单流转占比">
+                <span style="width: 17%"></span>
+                <span style="width: 9%"></span>
+                <span style="width: 6%"></span>
+                <span style="width: 68%"></span>
+              </div>
+            </article>
+
+            <article class="studio-panel studio-urgent">
+              <header class="panel-title-row">
+                <div>
+                  <h3>优先处理</h3>
+                  <p>按下班前完成时间排序</p>
+                </div>
+                <span class="urgent-count">3</span>
+              </header>
+              <div class="urgent-list">
+                <button type="button">
+                  <span class="urgent-icon"><i data-lucide="clock-3"></i></span>
+                  <span><b>7 个订单即将超时</b><small>剩余 38 分钟</small></span>
+                  <i data-lucide="arrow-up-right"></i>
+                </button>
+                <button type="button">
+                  <span class="urgent-icon"><i data-lucide="package-open"></i></span>
+                  <span><b>3 个 SKU 库存不足</b><small>建议今日补货</small></span>
+                  <i data-lucide="arrow-up-right"></i>
+                </button>
+                <button type="button">
+                  <span class="urgent-icon"><i data-lucide="truck"></i></span>
+                  <span><b>2 张发货单待回填</b><small>物流信息缺失</small></span>
+                  <i data-lucide="arrow-up-right"></i>
+                </button>
+              </div>
+              <button class="urgent-all" type="button">查看全部待办 <i data-lucide="arrow-right"></i></button>
+            </article>
+
+            <article class="studio-panel studio-inventory">
+              <header class="panel-title-row">
+                <div>
+                  <h3>库存风险</h3>
+                  <p>可售库存低于安全线</p>
+                </div>
+                <button class="text-link" type="button">库存明细</button>
+              </header>
+              <div class="stock-list">
+                <div class="stock-row">
+                  <span class="sku-avatar">A1</span>
+                  <div class="stock-copy"><b>轻量仓储箱 · 中号</b><small>SKU-240118 · A-01-03</small></div>
+                  <div class="stock-level"><b>8</b><small>安全线 20</small></div>
+                  <div class="level-track"><span class="danger-level" style="width: 24%"></span></div>
+                </div>
+                <div class="stock-row">
+                  <span class="sku-avatar">B7</span>
+                  <div class="stock-copy"><b>封箱胶带 · 透明</b><small>SKU-240207 · B-03-11</small></div>
+                  <div class="stock-level"><b>14</b><small>安全线 30</small></div>
+                  <div class="level-track"><span class="warning-level" style="width: 41%"></span></div>
+                </div>
+                <div class="stock-row">
+                  <span class="sku-avatar">C3</span>
+                  <div class="stock-copy"><b>防震填充纸 · 卷装</b><small>SKU-240319 · C-02-04</small></div>
+                  <div class="stock-level"><b>19</b><small>安全线 40</small></div>
+                  <div class="level-track"><span class="warning-level" style="width: 53%"></span></div>
+                </div>
+              </div>
+            </article>
+
+            <article class="studio-panel studio-chart">
+              <header class="panel-title-row">
+                <div>
+                  <h3>7 日履约效率</h3>
+                  <p>已发货与超时订单对比</p>
+                </div>
+                <div class="chart-legend"><span><i class="mint-dot"></i>准时</span><span><i class="orange-dot"></i>超时</span></div>
+              </header>
+              <div class="chart-wrap" aria-label="七日履约效率柱状图">
+                <div class="chart-y"><span>200</span><span>150</span><span>100</span><span>50</span></div>
+                <div class="chart-bars">
+                  <div class="chart-column"><span class="bar mint-bar" style="height: 58%"></span><span class="bar orange-bar" style="height: 14%"></span><b>一</b></div>
+                  <div class="chart-column"><span class="bar mint-bar" style="height: 72%"></span><span class="bar orange-bar" style="height: 10%"></span><b>二</b></div>
+                  <div class="chart-column"><span class="bar mint-bar" style="height: 63%"></span><span class="bar orange-bar" style="height: 18%"></span><b>三</b></div>
+                  <div class="chart-column"><span class="bar mint-bar" style="height: 81%"></span><span class="bar orange-bar" style="height: 11%"></span><b>四</b></div>
+                  <div class="chart-column"><span class="bar mint-bar" style="height: 69%"></span><span class="bar orange-bar" style="height: 8%"></span><b>五</b></div>
+                  <div class="chart-column"><span class="bar mint-bar" style="height: 52%"></span><span class="bar orange-bar" style="height: 13%"></span><b>六</b></div>
+                  <div class="chart-column"><span class="bar mint-bar" style="height: 91%"></span><span class="bar orange-bar" style="height: 6%"></span><b>日</b></div>
+                </div>
+              </div>
+            </article>
+
+            <article class="studio-panel studio-capacity">
+              <header class="panel-title-row">
+                <div>
+                  <h3>产能占用</h3>
+                  <p>今日仓库班组</p>
+                </div>
+                <span class="capacity-state">充足</span>
+              </header>
+              <div class="capacity-ring">
+                <span><strong>76%</strong><small>已排产</small></span>
+              </div>
+              <div class="capacity-legend">
+                <span><i class="blue-dot"></i>拣货 42%</span>
+                <span><i class="orange-dot"></i>复核 21%</span>
+                <span><i class="violet-dot"></i>包装 13%</span>
+              </div>
+            </article>
+          </section>
+        </main>
+      </div>
+    </section>
+
+    <!-- 02 · Ledger -->
+    <section class="concept ledger" data-concept="ledger" aria-label="台账方案" hidden>
+      <header class="ledger-header">
+        <a class="ledger-brand" href="#">
+          <span class="ledger-mark">F</span>
+          <span>FlowNex</span>
+        </a>
+        <nav class="ledger-nav" aria-label="主导航">
+          <button class="is-active" type="button">工作台</button>
+          <button type="button">采购</button>
+          <button type="button">库存</button>
+          <button type="button">订单</button>
+          <button type="button">履约</button>
+          <button type="button">主数据</button>
+        </nav>
+        <div class="ledger-tools">
+          <button type="button" aria-label="搜索"><i data-lucide="search"></i></button>
+          <span class="ledger-date">2026 / 12 / 20</span>
+          <span class="ledger-user">林雅 · 管理员</span>
+        </div>
+      </header>
+
+      <main class="ledger-main">
+        <div class="ledger-ticker">
+          <span><i data-lucide="radio"></i> 单仓运行中</span>
+          <span>订单 286</span>
+          <span>待履约 92</span>
+          <span>低库存 12</span>
+          <span class="ticker-right">最后同步 12:48:06</span>
+        </div>
+
+        <section class="ledger-hero">
+          <div class="ledger-headline">
+            <p>今天的工作，</p>
+            <h1>先把 <strong>48</strong> 个待分配订单推进下去。</h1>
+          </div>
+          <div class="ledger-hero-actions">
+            <button class="ledger-outline" type="button"><i data-lucide="sliders-horizontal"></i> 调整视图</button>
+            <button class="ledger-solid" type="button">打开任务队列 <i data-lucide="arrow-right"></i></button>
+          </div>
+        </section>
+
+        <section class="ledger-pipeline" aria-label="订单流程">
+          <article>
+            <span>01 / 分配</span>
+            <strong>48</strong>
+            <p>17% 的今日订单</p>
+          </article>
+          <article>
+            <span>02 / 拣货</span>
+            <strong>26</strong>
+            <p>4 个波次进行中</p>
+          </article>
+          <article>
+            <span>03 / 复核</span>
+            <strong>18</strong>
+            <p>平均等待 12 分钟</p>
+          </article>
+          <article>
+            <span>04 / 发货</span>
+            <strong>194</strong>
+            <p>按时率 96.8%</p>
+          </article>
+        </section>
+
+        <div class="ledger-columns">
+          <section class="ledger-worklist">
+            <header class="ledger-section-head">
+              <div>
+                <p>优先队列</p>
+                <h2>现在应该处理</h2>
+              </div>
+              <span>按超时风险排序</span>
+            </header>
+            <div class="ledger-table">
+              <div class="ledger-table-head">
+                <span>任务</span><span>对象</span><span>剩余</span><span>负责人</span><span></span>
+              </div>
+              <button class="ledger-row" type="button">
+                <span class="ledger-row-title"><i class="row-signal red"></i> 即将超时</span>
+                <span>7 个订单待分配</span>
+                <span class="mono-number">00:38</span>
+                <span>林雅</span>
+                <span><i data-lucide="arrow-up-right"></i></span>
+              </button>
+              <button class="ledger-row" type="button">
+                <span class="ledger-row-title"><i class="row-signal orange"></i> 补货提醒</span>
+                <span>3 个 SKU 低于安全线</span>
+                <span class="mono-number">今日</span>
+                <span>周睿</span>
+                <span><i data-lucide="arrow-up-right"></i></span>
+              </button>
+              <button class="ledger-row" type="button">
+                <span class="ledger-row-title"><i class="row-signal blue"></i> 待复核</span>
+                <span>批次 W-1220-A · 18 件</span>
+                <span class="mono-number">01:12</span>
+                <span>许知</span>
+                <span><i data-lucide="arrow-up-right"></i></span>
+              </button>
+              <button class="ledger-row" type="button">
+                <span class="ledger-row-title"><i class="row-signal muted"></i> 物流回填</span>
+                <span>2 张发货单缺少轨迹</span>
+                <span class="mono-number">今天</span>
+                <span>林雅</span>
+                <span><i data-lucide="arrow-up-right"></i></span>
+              </button>
+            </div>
+          </section>
+
+          <aside class="ledger-brief">
+            <p class="ledger-brief-label">今日简报</p>
+            <h2>发货节奏比昨天更稳，库存是唯一需要提前处理的变量。</h2>
+            <div class="brief-rule"></div>
+            <dl>
+              <div><dt>已发货</dt><dd>194 <small>件订单</small></dd></div>
+              <div><dt>履约准时率</dt><dd>96.8 <small>%</small></dd></div>
+              <div><dt>仓库产能</dt><dd>76 <small>%</small></dd></div>
+            </dl>
+            <button type="button">查看完整日报 <i data-lucide="arrow-right"></i></button>
+          </aside>
+        </div>
+
+        <section class="ledger-lower">
+          <article class="ledger-replenish">
+            <header>
+              <div><p>补货信号</p><h3>3 个 SKU 今日必须决定</h3></div>
+              <button type="button">创建采购单 <i data-lucide="plus"></i></button>
+            </header>
+            <div class="replenish-grid">
+              <div><span class="replenish-code">A1</span><b>轻量仓储箱 · 中号</b><p><strong>8</strong> / 安全线 20</p></div>
+              <div><span class="replenish-code">B7</span><b>封箱胶带 · 透明</b><p><strong>14</strong> / 安全线 30</p></div>
+              <div><span class="replenish-code">C3</span><b>防震填充纸 · 卷装</b><p><strong>19</strong> / 安全线 40</p></div>
+            </div>
+          </article>
+          <article class="ledger-channels">
+            <header><p>订单来源</p><h3>渠道分布</h3></header>
+            <div class="channel-bar">
+              <span style="width: 44%"></span><span style="width: 29%"></span><span style="width: 17%"></span><span style="width: 10%"></span>
+            </div>
+            <div class="channel-legend">
+              <span><i></i>自营商城 44%</span><span><i></i>模拟渠道 29%</span><span><i></i>CSV 17%</span><span><i></i>手工 10%</span>
+            </div>
+          </article>
+        </section>
+      </main>
+    </section>
+
+    <!-- 03 · Night Ops -->
+    <section class="concept nightops" data-concept="nightops" aria-label="夜航方案" hidden>
+      <aside class="night-sidebar">
+        <div class="night-brand">
+          <span class="night-brand-mark">F</span>
+          <span><b>FlowNex</b><small>OPERATIONS CLOUD</small></span>
+        </div>
+        <div class="night-workspace">
+          <span>当前工作空间</span>
+          <b>FlowNex 单仓</b>
+          <small>Docker · localhost</small>
+        </div>
+        <nav class="night-nav" aria-label="主导航">
+          <button class="is-active" type="button"><i data-lucide="command"></i><span>总览</span><small>01</small></button>
+          <button type="button"><i data-lucide="shopping-cart"></i><span>采购</span><small>02</small></button>
+          <button type="button"><i data-lucide="warehouse"></i><span>库存</span><small>03</small></button>
+          <button type="button"><i data-lucide="clipboard-list"></i><span>订单</span><small>04</small></button>
+          <button type="button"><i data-lucide="route"></i><span>履约</span><small>05</small></button>
+          <button type="button"><i data-lucide="boxes"></i><span>主数据</span><small>06</small></button>
+        </nav>
+        <div class="night-sidebar-foot">
+          <span class="night-pulse"></span>
+          <div><b>运行环境正常</b><small>4 / 4 服务在线</small></div>
+        </div>
+      </aside>
+
+      <div class="night-shell">
+        <header class="night-topbar">
+          <div>
+            <span class="night-clock" id="nightClock">12:48:06</span>
+            <span class="night-sync"><i data-lucide="refresh-cw"></i> 秒级刷新</span>
+          </div>
+          <div class="night-user">
+            <button type="button" aria-label="通知"><i data-lucide="bell"></i><span>3</span></button>
+            <button class="night-avatar" type="button">林</button>
+            <span><b>林雅</b><small>系统管理员</small></span>
+          </div>
+        </header>
+
+        <main class="night-main">
+          <section class="night-hero">
+            <div>
+              <p><span class="night-live"></span> 实时运营态势</p>
+              <h1>仓储流</h1>
+              <span>2026.12.20 / 周日 / W-1220 波次</span>
+            </div>
+            <div class="night-hero-number">
+              <span>今日订单</span>
+              <strong>286</strong>
+              <small><i data-lucide="trending-up"></i> 18.2%</small>
+            </div>
+          </section>
+
+          <section class="night-kpis" aria-label="实时指标">
+            <article><span>待分配</span><strong>48</strong><i class="night-trend up">+7</i><small>过去 30 分钟</small></article>
+            <article><span>待拣货</span><strong>26</strong><i class="night-trend down">-4</i><small>4 个波次</small></article>
+            <article><span>待发货</span><strong>18</strong><i class="night-trend up">+2</i><small>平均等待 12m</small></article>
+            <article><span>准时率</span><strong>96.8<em>%</em></strong><i class="night-trend stable">稳定</i><small>目标 95%</small></article>
+          </section>
+
+          <div class="night-grid">
+            <section class="night-flow-panel">
+              <header class="night-panel-head">
+                <div><span>LIVE PIPELINE</span><h2>订单流转矩阵</h2></div>
+                <button type="button"><i data-lucide="maximize-2"></i> 展开</button>
+              </header>
+              <div class="night-flow-map">
+                <div class="night-map-label"><span>入口</span><b>渠道订单</b><small>286 今日</small></div>
+                <div class="night-stage-card stage-blue">
+                  <span>01</span><b>待分配</b><strong>48</strong><small>17%</small>
+                </div>
+                <div class="night-stage-card stage-violet">
+                  <span>02</span><b>待拣货</b><strong>26</strong><small>9%</small>
+                </div>
+                <div class="night-stage-card stage-coral">
+                  <span>03</span><b>待发货</b><strong>18</strong><small>6%</small>
+                </div>
+                <div class="night-stage-card stage-cyan">
+                  <span>04</span><b>已出库</b><strong>194</strong><small>68%</small>
+                </div>
+                <div class="night-map-output"><span>出口</span><b>承运交接</b><small>下一车 14:20</small></div>
+                <div class="night-connector connector-a"><span></span></div>
+                <div class="night-connector connector-b"><span></span></div>
+                <div class="night-connector connector-c"><span></span></div>
+                <div class="night-connector connector-d"><span></span></div>
+              </div>
+              <div class="night-flow-foot">
+                <span><i class="stage-blue-dot"></i> 处理中 92</span>
+                <span><i class="stage-cyan-dot"></i> 已完成 194</span>
+                <span>节拍：12.6 单 / 小时</span>
+              </div>
+            </section>
+
+            <aside class="night-events">
+              <header class="night-panel-head">
+                <div><span>EVENT STREAM</span><h2>实时事件</h2></div>
+                <span class="event-live"><i></i> LIVE</span>
+              </header>
+              <div class="event-list">
+                <article><time>12:47:52</time><span class="event-icon cyan"><i data-lucide="package-check"></i></span><div><b>订单 SO-261220-081 已分配</b><p>A-01-03 库位 · 4 件</p></div></article>
+                <article><time>12:46:18</time><span class="event-icon coral"><i data-lucide="triangle-alert"></i></span><div><b>SKU-240118 触发库存预警</b><p>当前可售 8，安全线 20</p></div></article>
+                <article><time>12:44:09</time><span class="event-icon violet"><i data-lucide="scan-barcode"></i></span><div><b>波次 W-1220-A 开始拣货</b><p>共 12 个订单，18 件商品</p></div></article>
+                <article><time>12:41:31</time><span class="event-icon blue"><i data-lucide="truck"></i></span><div><b>承运商车辆已到达</b><p>预计装载 18 张发货单</p></div></article>
+              </div>
+              <button class="event-more" type="button">查看全部事件 <i data-lucide="arrow-right"></i></button>
+            </aside>
+          </div>
+
+          <div class="night-bottom">
+            <section class="night-latency">
+              <header><div><span>RHYTHM</span><h2>24 小时履约节拍</h2></div><strong>42<small>分钟 / 单</small></strong></header>
+              <div class="night-wave" aria-label="24小时履约节拍曲线">
+                <svg viewBox="0 0 700 130" preserveAspectRatio="none" role="img">
+                  <defs>
+                    <linearGradient id="waveFill" x1="0" x2="0" y1="0" y2="1">
+                      <stop offset="0%" stop-color="#31d8c4" stop-opacity=".28"/>
+                      <stop offset="100%" stop-color="#31d8c4" stop-opacity="0"/>
+                    </linearGradient>
+                  </defs>
+                  <path class="wave-area" d="M0,102 C45,91 55,63 100,72 S160,93 205,77 S270,32 315,46 S370,77 420,62 S485,22 530,38 S590,83 640,53 S680,25 700,33 L700,130 L0,130Z"/>
+                  <path class="wave-line" d="M0,102 C45,91 55,63 100,72 S160,93 205,77 S270,32 315,46 S370,77 420,62 S485,22 530,38 S590,83 640,53 S680,25 700,33"/>
+                </svg>
+                <div class="night-wave-axis"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
+              </div>
+            </section>
+            <section class="night-capacity">
+              <header><div><span>CAPACITY</span><h2>波次产能</h2></div><b>76%</b></header>
+              <div class="capacity-stack">
+                <div style="--size: 42%; --stack-color: #4c7cff"><span>拣货</span><b>42%</b></div>
+                <div style="--size: 21%; --stack-color: #ff7b72"><span>复核</span><b>21%</b></div>
+                <div style="--size: 13%; --stack-color: #a79bff"><span>包装</span><b>13%</b></div>
+              </div>
+              <p>下一波次 <strong>14:00</strong> 开始，预计 36 个订单。</p>
+            </section>
+          </div>
+        </main>
+      </div>
+    </section>
+
+    <!-- 04 · Atlas -->
+    <section class="concept atlas" data-concept="atlas" aria-label="库图方案" hidden>
+      <header class="atlas-header">
+        <a class="atlas-brand" href="#">
+          <span class="atlas-logo"><i data-lucide="orbit"></i></span>
+          <span><b>FlowNex</b><small>仓储运营</small></span>
+        </a>
+        <nav class="atlas-nav" aria-label="主导航">
+          <button class="is-active" type="button"><i data-lucide="layout-dashboard"></i> 总览</button>
+          <button type="button"><i data-lucide="shopping-cart"></i> 采购</button>
+          <button type="button"><i data-lucide="warehouse"></i> 库存</button>
+          <button type="button"><i data-lucide="clipboard-list"></i> 订单</button>
+          <button type="button"><i data-lucide="truck"></i> 履约</button>
+        </nav>
+        <div class="atlas-account">
+          <button type="button" aria-label="搜索"><i data-lucide="search"></i></button>
+          <span class="atlas-avatar">林</span>
+        </div>
+      </header>
+
+      <main class="atlas-main">
+        <section class="atlas-head">
+          <div>
+            <p>WH-01 · 主仓</p>
+            <h1>库位状态，放在一张图里。</h1>
+            <span>12月20日 12:48 · 所有数据已同步</span>
+          </div>
+          <div class="atlas-head-actions">
+            <button class="atlas-soft" type="button"><i data-lucide="scan-line"></i> 扫描库位</button>
+            <button class="atlas-dark" type="button"><i data-lucide="plus"></i> 新建移库</button>
+          </div>
+        </section>
+
+        <section class="atlas-kpis">
+          <article><span>仓库占用</span><strong>68.4%</strong><small>1,842 / 2,692 库位</small></article>
+          <article><span>今日入库</span><strong>126<em>件</em></strong><small>采购单 4 张</small></article>
+          <article><span>今日出库</span><strong>194<em>件</em></strong><small>发货单 18 张</small></article>
+          <article class="atlas-kpi-risk"><span>低库存</span><strong>12<em>SKU</em></strong><small>3 个需要今日补货</small></article>
+        </section>
+
+        <div class="atlas-layout">
+          <section class="atlas-map-card">
+            <header class="atlas-map-head">
+              <div><p>实时库位图</p><h2>FlowNex 主仓 · 一层</h2></div>
+              <div class="atlas-map-legend">
+                <span><i class="zone-normal"></i>正常</span>
+                <span><i class="zone-busy"></i>繁忙</span>
+                <span><i class="zone-risk"></i>库存预警</span>
+              </div>
+            </header>
+            <div class="atlas-map">
+              <div class="atlas-gate"><i data-lucide="log-in"></i><span>收货口</span></div>
+              <div class="atlas-zone zone-a">
+                <header><span>区 A</span><b>存储区</b><small>82%</small></header>
+                <div class="zone-aisles"><span>A-01</span><span>A-02</span><span>A-03</span><span>A-04</span><span>A-05</span></div>
+                <p>小件商品 · 396 个库位</p>
+              </div>
+              <div class="atlas-zone zone-b">
+                <header><span>区 B</span><b>存储区</b><small>64%</small></header>
+                <div class="zone-aisles"><span>B-01</span><span>B-02</span><span>B-03</span><span>B-04</span></div>
+                <p>包装耗材 · 284 个库位</p>
+              </div>
+              <div class="atlas-zone zone-c">
+                <header><span>区 C</span><b>存储区</b><small>71%</small></header>
+                <div class="zone-aisles"><span>C-01</span><span>C-02</span><span>C-03</span><span>C-04</span></div>
+                <p>大件商品 · 312 个库位</p>
+              </div>
+              <div class="atlas-zone zone-pick">
+                <header><span>P</span><b>拣货区</b><small>4 波次</small></header>
+                <div class="pick-lanes"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                <p>W-1220-A · 进行中</p>
+              </div>
+              <div class="atlas-zone zone-pack">
+                <header><span>Q</span><b>复核包装</b><small>76%</small></header>
+                <div class="pack-stations"><span>QC-1</span><span>QC-2</span><span>PK-1</span><span>PK-2</span></div>
+                <p>平均等待 12 分钟</p>
+              </div>
+              <div class="atlas-zone zone-out">
+                <header><span>O</span><b>发货暂存</b><small>18 单</small></header>
+                <div class="out-lanes"><span>SF</span><span>JD</span><span>YTO</span></div>
+                <p>下一车次 14:20</p>
+              </div>
+              <div class="atlas-gate atlas-exit"><i data-lucide="log-out"></i><span>发运口</span></div>
+              <div class="atlas-route"><span></span><i data-lucide="move-right"></i></div>
+              <button class="map-pin pin-a" type="button" aria-label="A-03-11 库位详情"><i data-lucide="map-pin"></i><span>A-03</span></button>
+              <button class="map-pin pin-b" type="button" aria-label="B-02-04 库位详情"><i data-lucide="map-pin"></i><span>B-02</span></button>
+              <button class="map-pin pin-c" type="button" aria-label="C-01-08 库位详情"><i data-lucide="map-pin"></i><span>C-01</span></button>
+            </div>
+            <div class="atlas-map-foot">
+              <span><i data-lucide="mouse-pointer-2"></i> 点击库位查看库存</span>
+              <span>更新时间 12:48:06</span>
+            </div>
+          </section>
+
+          <aside class="atlas-side">
+            <section class="atlas-side-panel">
+              <header><div><p>当前波次</p><h2>W-1220-A</h2></div><span class="atlas-badge">进行中</span></header>
+              <div class="wave-progress"><span style="width: 64%"></span></div>
+              <div class="wave-stats"><div><b>12</b><span>订单</span></div><div><b>18</b><span>件商品</span></div><div><b>64%</b><span>已拣货</span></div></div>
+              <button type="button">查看波次任务 <i data-lucide="arrow-right"></i></button>
+            </section>
+            <section class="atlas-side-panel atlas-alerts">
+              <header><div><p>今日提醒</p><h2>需要留意</h2></div><span>3</span></header>
+              <button type="button"><i data-lucide="triangle-alert"></i><span><b>A-01-03 库存不足</b><small>SKU-240118 · 可售 8</small></span></button>
+              <button type="button"><i data-lucide="clock-3"></i><span><b>7 个订单即将超时</b><small>剩余 38 分钟</small></span></button>
+              <button type="button"><i data-lucide="truck"></i><span><b>2 张物流单待回填</b><small>今日 18:00 截止</small></span></button>
+            </section>
+            <section class="atlas-side-panel atlas-team">
+              <header><div><p>当班团队</p><h2>现场人员</h2></div><button type="button" aria-label="更多"><i data-lucide="ellipsis"></i></button></header>
+              <div class="team-row"><span class="person one">林</span><span class="person two">周</span><span class="person three">许</span><span class="person four">陈</span><span class="team-more">+8</span></div>
+              <p>拣货 5 人 · 复核 3 人 · 包装 4 人</p>
+            </section>
+          </aside>
+        </div>
+      </main>
+    </section>
+
+    <!-- 05 · Tiles -->
+    <section class="concept tiles" data-concept="tiles" aria-label="色块方案" hidden>
+      <header class="tiles-header">
+        <a class="tiles-brand" href="#"><span>F</span><b>FlowNex</b></a>
+        <nav class="tiles-nav" aria-label="主导航">
+          <button class="is-active" type="button">工作台</button>
+          <button type="button">采购</button>
+          <button type="button">库存</button>
+          <button type="button">订单</button>
+          <button type="button">履约</button>
+          <button type="button">系统</button>
+        </nav>
+        <div class="tiles-account">
+          <button type="button" aria-label="通知"><i data-lucide="bell"></i><span>3</span></button>
+          <div><b>林雅</b><small>管理员</small></div>
+          <span class="tiles-avatar">林</span>
+        </div>
+      </header>
+
+      <main class="tiles-main">
+        <section class="tiles-hero">
+          <div>
+            <p>12月20日 · 周日 · 12:48</p>
+            <h1>今天，仓库跑得怎么样？</h1>
+          </div>
+          <button type="button">刷新数据 <i data-lucide="rotate-cw"></i></button>
+        </section>
+
+        <section class="tiles-board" aria-label="运营数据色块">
+          <article class="tile tile-ink tile-orders">
+            <header><span>待分配订单</span><i data-lucide="clipboard-list"></i></header>
+            <strong>48</strong>
+            <p>7 个将在 38 分钟内超时</p>
+            <button type="button">立即分配 <i data-lucide="arrow-up-right"></i></button>
+            <div class="tile-orders-foot"><span>286 今日订单</span><span>17% 待处理</span></div>
+          </article>
+
+          <article class="tile tile-lime tile-shipped">
+            <header><span>今日已发货</span><i data-lucide="package-check"></i></header>
+            <strong>194</strong>
+            <p>较昨日增加 12.4%</p>
+            <div class="tile-mini-bars"><span style="height: 45%"></span><span style="height: 64%"></span><span style="height: 53%"></span><span style="height: 77%"></span><span style="height: 61%"></span><span style="height: 83%"></span><span style="height: 97%"></span></div>
+          </article>
+
+          <article class="tile tile-sky tile-capacity">
+            <header><span>仓库产能</span><i data-lucide="gauge"></i></header>
+            <div class="tile-gauge"><strong>76<small>%</small></strong><span>较昨日 +4%</span></div>
+            <p>当前节拍 12.6 单 / 小时</p>
+          </article>
+
+          <article class="tile tile-orange tile-risk">
+            <header><span>低库存 SKU</span><i data-lucide="triangle-alert"></i></header>
+            <strong>12</strong>
+            <p>3 个建议今天补货</p>
+            <button type="button">查看补货建议 <i data-lucide="arrow-right"></i></button>
+          </article>
+
+          <article class="tile tile-white tile-pipeline">
+            <header><span>订单流转</span><small>实时</small></header>
+            <div class="tile-pipeline-row">
+              <div><i class="pipe-dot blue"></i><span>待分配</span><b>48</b></div>
+              <i data-lucide="chevron-right"></i>
+              <div><i class="pipe-dot orange"></i><span>待拣货</span><b>26</b></div>
+              <i data-lucide="chevron-right"></i>
+              <div><i class="pipe-dot violet"></i><span>待发货</span><b>18</b></div>
+              <i data-lucide="chevron-right"></i>
+              <div><i class="pipe-dot green"></i><span>已发货</span><b>194</b></div>
+            </div>
+            <div class="tile-pipeline-progress"><span style="width:17%"></span><span style="width:9%"></span><span style="width:6%"></span><span style="width:68%"></span></div>
+          </article>
+
+          <article class="tile tile-pink tile-time">
+            <header><span>平均履约时长</span><i data-lucide="timer"></i></header>
+            <strong>42<small>分钟</small></strong>
+            <p>目标 50 分钟 · 表现良好</p>
+          </article>
+
+          <article class="tile tile-cream tile-feed">
+            <header><span>实时动态</span><i data-lucide="activity"></i></header>
+            <div class="tile-feed-list">
+              <p><time>12:47</time><span>订单 SO-081 已分配至 A-01-03</span></p>
+              <p><time>12:46</time><span>SKU-240118 触发低库存预警</span></p>
+              <p><time>12:44</time><span>波次 W-1220-A 开始拣货</span></p>
+              <p><time>12:41</time><span>承运商车辆已到达发运口</span></p>
+            </div>
+          </article>
+
+          <article class="tile tile-outline tile-channels">
+            <header><span>订单来源</span><i data-lucide="pie-chart"></i></header>
+            <div class="tile-channel-chart"><span class="channel-pie"></span></div>
+            <div class="tile-channel-legend"><span><i></i>自营商城 44%</span><span><i></i>模拟渠道 29%</span><span><i></i>CSV / 手工 27%</span></div>
+          </article>
+        </section>
+      </main>
+    </section>
+
+    <script src="https://cdn.jsdelivr.net/npm/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+    <script src="./app.js"></script>
+  </body>
+</html>
