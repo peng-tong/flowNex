@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <title>FlowNex 主数据 UI 探索</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <link rel="stylesheet" href="./master-data.css" />
+  </head>
+  <body>
+    <div class="concept-switcher" aria-label="切换主数据 UI 方案">
+      <span class="switcher-label">方案</span>
+      <button class="switcher-button is-active" type="button" data-target="studio">
+        <b>01</b><span>画布</span>
+      </button>
+      <button class="switcher-button" type="button" data-target="ledger">
+        <b>02</b><span>台账</span>
+      </button>
+      <button class="switcher-button" type="button" data-target="nightops">
+        <b>03</b><span>夜航</span>
+      </button>
+      <button class="switcher-button" type="button" data-target="atlas">
+        <b>04</b><span>库图</span>
+      </button>
+      <button class="switcher-button" type="button" data-target="tiles">
+        <b>05</b><span>色块</span>
+      </button>
+    </div>
+
+    <section class="concept md-concept" data-concept="studio" aria-label="画布方案主数据"></section>
+    <section class="concept md-concept" data-concept="ledger" aria-label="台账方案主数据" hidden></section>
+    <section class="concept md-concept" data-concept="nightops" aria-label="夜航方案主数据" hidden></section>
+    <section class="concept md-concept" data-concept="atlas" aria-label="库图方案主数据" hidden></section>
+    <section class="concept md-concept" data-concept="tiles" aria-label="色块方案主数据" hidden></section>
+
+    <div id="md-drawer-root"></div>
+    <div id="md-toast" class="md-toast" role="status" aria-live="polite"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+    <script src="./master-data.js"></script>
+  </body>
+</html>
