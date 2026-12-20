@@ -555,3 +555,61 @@ POST   /operations/dead-letters/{id}/replay
 | 前后端契约 | OpenAPI 生成前端类型和客户端 |
 | 部署 | Docker Compose 单机部署 |
 | 容量目标 | 1 万以内 SKU、每天 500 单以内 |
+
+## 17. 变更记录
+
+### 17.1 2026-12-20 追加：操作日志切面与单仓约束
+
+对应需求：`FR-AUD-001 ~ 009`、`FR-MD-008`、`FR-MD-009`。原架构、模块边界和事务设计不变。
+
+#### 17.1.1 数据表调整（V4 迁移）
+
+在 `sys_operation_log` 上增量补列，不重建表：
+
+| 列 | 说明 |
+| --- | --- |
+| `username` | 操作人账号快照，避免关联查询且用户改名后仍可追溯 |
+| `resource_no` | 业务单号（如 `PO-20261220-0001`），可空 |
+| `client_ip` | 请求来源 IP |
+
+`detail` 继续使用 `jsonb`，存参数快照与错误码。新增 `(user_id, created_at desc)`、`(result, created_at desc)` 索引及 `resource_no` 部分索引。
+
+单仓约束用部分唯一索引兜底：
+
+```sql
+create unique index uq_md_warehouse_active_per_org
+    on md_warehouse (org_id)
+    where status = 'ACTIVE';
+```
+
+#### 17.1.2 采集方式
+
+- 声明式注解 `@Audited(resource, action, resourceNo)` 标注在 Controller 方法上，`resourceNo` 为可选 SpEL，可引用方法入参与返回结果（如 `#result.data.orderNo`）。
+- 切面 `AuditAspect` 使用 `@Around` 环绕：先执行业务方法，成功写 `SUCCEEDED`，异常写 `FAILED` 后原样抛出，不改变原有异常处理链路。
+- 操作人取 Sa-Token 会话（未登录时为系统账号 `anonymous`），追踪 ID 取 `TraceIdFilter` 写入的 MDC，IP 取 `RequestContextHolder`。
+- SpEL 求值失败只降级为空单号，不影响主流程。
+
+#### 17.1.3 事务与容错
+
+- 日志写入使用 `TransactionTemplate` + `PROPAGATION_REQUIRES_NEW`，与业务事务解耦：
+  - 业务回滚时失败日志已独立提交，保留现场。
+  - 日志写入异常被捕获并降级为 `warn` 日志，绝不影响业务返回值。
+- 明细快照通过 Jackson 转为 Map 后脱敏，键名命中 `password|token|phone|address|recipientName|secret` 的字段替换为 `***`，序列化结果截断到 4000 字符。
+- 首版不做日志归档与自动清理，仅保留索引与查询能力，容量按每天 500 单估算可长期使用。
+
+#### 17.1.4 查询与前端
+
+- `GET /api/v1/operation-logs`：`keyword`、`resource`、`action`、`result`、`from`、`to`、`page`、`pageSize`，权限 `operation:audit`，按 `created_at desc, id desc` 排序。
+- 前端新增 `AuditLogView`，路由 `/audit`，侧栏入口按 `operation:audit` 过滤；列表 + 组合筛选 + 明细抽屉（JSON 格式化展示）。
+
+#### 17.1.5 单仓校验
+
+- 应用层在创建/编辑仓库时统计同组织内其他启用仓库数量，命中即抛 `WAREHOUSE_ACTIVE_LIMIT`（409）。
+- 数据库层由部分唯一索引兜底；`DataIntegrityViolationException` 按约束名区分，映射为同一业务错误码，避免误报为编码重复。
+- `findFirstActiveWarehouseId` 语义在唯一索引生效后等价于“当前唯一启用仓库”，订单分配与采购收货逻辑不变。
+
+#### 17.1.6 回归影响面
+
+- 所有被 `@Audited` 标注的写接口：返回值、状态码、错误码必须与本迭代前一致。
+- 采购、库存、订单、履约主流程事务行为不变（切面不参与事务边界）。
+- 仓库状态变更相关：主数据页面、采购建单校验、订单分配取仓。
